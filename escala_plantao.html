@@ -206,27 +206,21 @@ const HORARIOS_PADRAO_INICIAL = ['9:00 as 18:00', '11:00 as 20:00', '13:30 as 22
 const OPCAO_OUTRO = 'Outro (digitar)';
 let horarios = [];
 
-const COLABORADORES_PADRAO = [
-  'Moacir Aparecido da Rocha Prado','Julio dos Reis Souza','Bruno de Oliveira Manco',
-  'Orli Marcos Munari Junior','Ulisses Pardim da Silva','Higor Cardoso da Silva',
-  'Diego Vieira de Moraes','Vinicius Goncalves da Silva','Regis Silva Soares',
-  'Renan da Silva Freitas','Italo Matheus Araujo Teixeira','Eduardo de Lima Paranhos',
-  'Vinicius Torres Lopes Santana','Jaime Nogueira Neto','Luca Monteiro',
-  'Lukas Gabriel Herrero','Leonardo Martins Germano'
-];
-
 let colaboradores = [];
 let dias = [];
 let contadorId = 0;
 
 function novoId() { return 'id' + (contadorId++); }
 
-function carregarEstado() {
+async function carregarEstado() {
   try {
-    const c = localStorage.getItem('escala-colaboradores');
-    colaboradores = c ? JSON.parse(c) : [...COLABORADORES_PADRAO];
-  } catch (e) { colaboradores = [...COLABORADORES_PADRAO]; }
-  colaboradores.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const { data, error } = await supabaseClient.from('escala_colaboradores').select('nome').order('nome', { ascending: true });
+    if (error) throw error;
+    colaboradores = data.map(r => r.nome);
+  } catch (e) {
+    console.error('Erro ao carregar colaboradores:', e);
+    colaboradores = [];
+  }
 
   try {
     const h = localStorage.getItem('escala-horarios');
@@ -238,10 +232,6 @@ function salvarHorarios() {
   try { localStorage.setItem('escala-horarios', JSON.stringify(horarios)); } catch (e) {}
 }
 
-function salvarColaboradores() {
-  try { localStorage.setItem('escala-colaboradores', JSON.stringify(colaboradores)); } catch (e) {}
-}
-
 function renderColaboradores() {
   const div = document.getElementById('listaColaboradores');
   div.innerHTML = '';
@@ -249,11 +239,16 @@ function renderColaboradores() {
     const chip = document.createElement('div');
     chip.className = 'chip';
     chip.innerHTML = `<span>${nome}</span><button data-i="${i}" title="Remover">&times;</button>`;
-    chip.querySelector('button').addEventListener('click', () => {
-      colaboradores.splice(i, 1);
-      salvarColaboradores();
-      renderColaboradores();
-      renderDias();
+    chip.querySelector('button').addEventListener('click', async () => {
+      try {
+        const { error } = await supabaseClient.from('escala_colaboradores').delete().eq('nome', nome);
+        if (error) throw error;
+        colaboradores.splice(i, 1);
+        renderColaboradores();
+        renderDias();
+      } catch (e) {
+        alert('Nao foi possivel remover agora. Tente novamente.');
+      }
     });
     div.appendChild(chip);
   });
@@ -280,16 +275,20 @@ document.getElementById('btnAddColaborador').addEventListener('click', adicionar
 document.getElementById('campoNovoColaborador').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); adicionarColaborador(); }
 });
-function adicionarColaborador() {
+async function adicionarColaborador() {
   const campo = document.getElementById('campoNovoColaborador');
   const nome = campo.value.trim();
   if (!nome) return;
-  if (!colaboradores.includes(nome)) {
+  if (colaboradores.includes(nome)) { campo.value = ''; return; }
+  try {
+    const { error } = await supabaseClient.from('escala_colaboradores').insert({ nome });
+    if (error) throw error;
     colaboradores.push(nome);
     colaboradores.sort((a, b) => a.localeCompare(b, 'pt-BR'));
-    salvarColaboradores();
     renderColaboradores();
     renderDias();
+  } catch (e) {
+    alert('Nao foi possivel adicionar agora. Tente novamente.');
   }
   campo.value = '';
 }
@@ -521,7 +520,7 @@ document.getElementById('btnBaixarPDF').addEventListener('click', () => exportar
 (async () => {
   const autenticado = await protegerPagina();
   if (!autenticado) return;
-  carregarEstado();
+  await carregarEstado();
   renderColaboradores();
   renderHorarios();
   addDia();
