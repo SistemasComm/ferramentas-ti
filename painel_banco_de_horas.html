@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Painel Banco de Horas - VMT TI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -100,7 +101,12 @@
 </style>
 </head>
 <body>
+<div id="authOverlay" style="position:fixed; inset:0; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:'Segoe UI',Arial,sans-serif; color:#6b6b6b; font-size:14px;">Verificando acesso...</div>
 <div class="wrap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <a href="index.html" style="font-size:12.5px; color:#6b6b6b; text-decoration:none;">&larr; Ferramentas</a>
+    <button id="btnSairTopo" style="background:none; border:1.5px solid #e4e4e4; color:#111; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">Sair</button>
+  </div>
 
   <div class="upload-card">
     <label style="font-size:13px; font-weight:600;">Planilha da semana:</label>
@@ -249,6 +255,25 @@
 </div>
 
 <script>
+const SUPABASE_URL = 'https://hygqwiwnvbcgvjnltozk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Qa0yFsvp3ByFfrwpAJ7T1w_Uf_8jQzu';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function protegerPagina() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    window.location.href = 'index.html';
+    return false;
+  }
+  document.getElementById('authOverlay').style.display = 'none';
+  return true;
+}
+
+document.getElementById('btnSairTopo').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  window.location.href = 'index.html';
+});
+
 const CORES = ['#f8b408', '#e8730a', '#6b21a8', '#111111', '#c9a227', '#4a4a4a', '#d97757', '#8c8c8c'];
 const CORES_NEG = ['#c0392b', '#8b2e1f', '#7a1f1f', '#a83232', '#e15b4a', '#5c1a1a', '#b04635', '#9c2c2c'];
 
@@ -593,8 +618,12 @@ document.getElementById('btnBaixarPDF').addEventListener('click', async () => {
   }
 });
 
-carregarUltimoSnapshot();
-carregarHistorico();
+(async () => {
+  const autenticado = await protegerPagina();
+  if (!autenticado) return;
+  carregarUltimoSnapshot();
+  carregarHistorico();
+})();
 </script>
 </body>
 </html>

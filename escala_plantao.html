@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Escala de Plantao - TI VMT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -84,7 +85,12 @@
 </style>
 </head>
 <body>
+<div id="authOverlay" style="position:fixed; inset:0; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:'Segoe UI',Arial,sans-serif; color:#6b6b6b; font-size:14px;">Verificando acesso...</div>
 <div class="wrap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <a href="index.html" style="font-size:12.5px; color:#6b6b6b; text-decoration:none;">&larr; Ferramentas</a>
+    <button id="btnSairTopo" style="background:none; border:1.5px solid #e4e4e4; color:#111; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">Sair</button>
+  </div>
 
   <h1 style="font-size:20px; margin-bottom:4px;">Gerador de Escala de Plantao &bull; TI VMT</h1>
   <p style="color:var(--texto-secundario); font-size:13px; margin-top:0;">Monte a escala da semana e baixe como imagem ou PDF no layout da Comm.</p>
@@ -131,6 +137,20 @@
     <div class="colaboradores-lista" id="listaColaboradores"></div>
   </div>
 
+  <h2 class="secao">Horarios cadastrados</h2>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group" style="flex:3;">
+        <label>Adicionar horario (ex: 8:00 as 17:00)</label>
+        <input type="text" id="campoNovoHorario" placeholder="Digite o horario e aperte Enter">
+      </div>
+      <div class="form-group" style="flex:0; align-self:flex-end;">
+        <button class="btn btn-amarelo" id="btnAddHorario">Adicionar</button>
+      </div>
+    </div>
+    <div class="colaboradores-lista" id="listaHorarios"></div>
+  </div>
+
   <h2 class="secao">Dias da escala</h2>
   <div id="diasContainer"></div>
   <button class="btn btn-outline" id="btnAddDia">+ Adicionar dia</button>
@@ -160,10 +180,31 @@
 </div>
 
 <script>
+const SUPABASE_URL = 'https://hygqwiwnvbcgvjnltozk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Qa0yFsvp3ByFfrwpAJ7T1w_Uf_8jQzu';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function protegerPagina() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    window.location.href = 'index.html';
+    return false;
+  }
+  document.getElementById('authOverlay').style.display = 'none';
+  return true;
+}
+
+document.getElementById('btnSairTopo').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  window.location.href = 'index.html';
+});
+
 const ICON_CALENDARIO = '<svg viewBox="0 0 24 24" fill="none" stroke="#f8b408" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
 const ICON_RELOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
 
-const HORARIOS_PADRAO = ['9:00 as 18:00', '11:00 as 20:00', '13:30 as 22:30', '12:00 as 21:00', 'Outro (digitar)'];
+const HORARIOS_PADRAO_INICIAL = ['9:00 as 18:00', '11:00 as 20:00', '13:30 as 22:30', '12:00 as 21:00'];
+const OPCAO_OUTRO = 'Outro (digitar)';
+let horarios = [];
 
 const COLABORADORES_PADRAO = [
   'Moacir Aparecido da Rocha Prado','Julio dos Reis Souza','Bruno de Oliveira Manco',
@@ -186,6 +227,15 @@ function carregarEstado() {
     colaboradores = c ? JSON.parse(c) : [...COLABORADORES_PADRAO];
   } catch (e) { colaboradores = [...COLABORADORES_PADRAO]; }
   colaboradores.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  try {
+    const h = localStorage.getItem('escala-horarios');
+    horarios = h ? JSON.parse(h) : [...HORARIOS_PADRAO_INICIAL];
+  } catch (e) { horarios = [...HORARIOS_PADRAO_INICIAL]; }
+}
+
+function salvarHorarios() {
+  try { localStorage.setItem('escala-horarios', JSON.stringify(horarios)); } catch (e) {}
 }
 
 function salvarColaboradores() {
@@ -203,6 +253,23 @@ function renderColaboradores() {
       colaboradores.splice(i, 1);
       salvarColaboradores();
       renderColaboradores();
+      renderDias();
+    });
+    div.appendChild(chip);
+  });
+}
+
+function renderHorarios() {
+  const div = document.getElementById('listaHorarios');
+  div.innerHTML = '';
+  horarios.forEach((h, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.innerHTML = `<span>${h.replace('as', '\u00e0s')}</span><button data-i="${i}" title="Remover">&times;</button>`;
+    chip.querySelector('button').addEventListener('click', () => {
+      horarios.splice(i, 1);
+      salvarHorarios();
+      renderHorarios();
       renderDias();
     });
     div.appendChild(chip);
@@ -227,8 +294,25 @@ function adicionarColaborador() {
   campo.value = '';
 }
 
+document.getElementById('btnAddHorario').addEventListener('click', adicionarHorario);
+document.getElementById('campoNovoHorario').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); adicionarHorario(); }
+});
+function adicionarHorario() {
+  const campo = document.getElementById('campoNovoHorario');
+  const valor = campo.value.trim();
+  if (!valor) return;
+  if (!horarios.includes(valor)) {
+    horarios.push(valor);
+    salvarHorarios();
+    renderHorarios();
+    renderDias();
+  }
+  campo.value = '';
+}
+
 function addDia() {
-  dias.push({ id: novoId(), data: '', observacao: '', turnos: [{ id: novoId(), pessoa: '', horario: HORARIOS_PADRAO[0], horarioCustom: '' }] });
+  dias.push({ id: novoId(), data: '', observacao: '', turnos: [{ id: novoId(), pessoa: '', horario: horarios[0] || OPCAO_OUTRO, horarioCustom: '' }] });
   renderDias();
   atualizarPreview();
 }
@@ -241,7 +325,7 @@ function removerDia(diaId) {
 
 function addTurno(diaId) {
   const dia = dias.find(d => d.id === diaId);
-  dia.turnos.push({ id: novoId(), pessoa: '', horario: HORARIOS_PADRAO[0], horarioCustom: '' });
+  dia.turnos.push({ id: novoId(), pessoa: '', horario: horarios[0] || OPCAO_OUTRO, horarioCustom: '' });
   renderDias();
   atualizarPreview();
 }
@@ -303,12 +387,12 @@ function renderDias() {
 
       const gHorario = document.createElement('div');
       gHorario.className = 'form-group';
-      const opcoesHorario = HORARIOS_PADRAO.map(h => `<option value="${h}" ${turno.horario === h ? 'selected' : ''}>${h.replace('as','\u00e0s')}</option>`).join('');
+      const opcoesHorario = [...horarios, OPCAO_OUTRO].map(h => `<option value="${h}" ${turno.horario === h ? 'selected' : ''}>${h.replace('as','\u00e0s')}</option>`).join('');
       gHorario.innerHTML = `<label>Horario</label><select data-campo="horario">${opcoesHorario}</select>`;
       gHorario.querySelector('select').addEventListener('change', (e) => { turno.horario = e.target.value; renderDias(); atualizarPreview(); });
       linha.appendChild(gHorario);
 
-      if (turno.horario === 'Outro (digitar)') {
+      if (turno.horario === OPCAO_OUTRO) {
         const gCustom = document.createElement('div');
         gCustom.className = 'form-group';
         gCustom.innerHTML = `<label>Horario personalizado</label><input type="text" data-campo="horarioCustom" placeholder="ex: 8:00 as 17:00" value="${turno.horarioCustom}">`;
@@ -377,7 +461,7 @@ function atualizarPreview() {
     html += `<div class="dia-preview">
       <div class="dia-titulo">${ICON_CALENDARIO} ${diaSemana} - ${dataFormatada}${dia.observacao ? ' <span class="dia-obs">- ' + dia.observacao + '</span>' : ''}</div>`;
     dia.turnos.filter(t => t.pessoa).forEach(t => {
-      const horarioFinal = (t.horario === 'Outro (digitar)' ? t.horarioCustom : t.horario).replace('as', '\u00e0s');
+      const horarioFinal = (t.horario === OPCAO_OUTRO ? t.horarioCustom : t.horario).replace('as', '\u00e0s');
       html += `<div class="pessoa-item">
         <div class="pessoa-nome">${t.pessoa}</div>
         <div class="pessoa-horario">${ICON_RELOGIO} Horario: ${horarioFinal}</div>
@@ -434,9 +518,14 @@ async function exportarComo(tipo) {
 document.getElementById('btnBaixarImagem').addEventListener('click', () => exportarComo('imagem'));
 document.getElementById('btnBaixarPDF').addEventListener('click', () => exportarComo('pdf'));
 
-carregarEstado();
-renderColaboradores();
-addDia();
+(async () => {
+  const autenticado = await protegerPagina();
+  if (!autenticado) return;
+  carregarEstado();
+  renderColaboradores();
+  renderHorarios();
+  addDia();
+})();
 </script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Consulta de Operadoras • comm</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
     --black:#171717;
@@ -169,7 +170,12 @@
 </style>
 </head>
 <body>
+<div id="authOverlay" style="position:fixed; inset:0; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:'Inter','Helvetica Neue',Arial,sans-serif; color:#6b7280; font-size:14px;">Verificando acesso...</div>
 <div class="wrap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <a href="index.html" style="font-size:12.5px; color:#6b7280; text-decoration:none;">&larr; Ferramentas</a>
+    <button id="btnSairTopo" style="background:none; border:1.5px solid #e6e6e9; color:#1a1a1a; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">Sair</button>
+  </div>
 
   <header class="top">
     <div class="logo"><span class="dot">°</span>comm</div>
@@ -201,119 +207,51 @@
 </div>
 
 <script>
-const UNITS = [
-  {
-    cc:250, filial:"QUIOSQUE ROBOROCK - ELDORADO", operacao:"ROBOROCK", empresa:"VMT TELECOMUNICAÇÕES SA",
-    cnpjContrato:"05.828.732/0001-98", status:"ATIVO", tipoLink:"BANDA LARGA", velocidade:"600MB",
-    operadora:"VERO", sla:"8H", contratoPlanilha:"2856454", codigoCliente:"42813",
-    contratoDivergente:false,
-    telefoneCadastrado:"(11) 94378-6299", contatoOperadora:"103 85 (central) • (11) 93501-2000 (WhatsApp)",
-    endereco:"Avenida Rebouças, 3970 - Quiosque Q-22 - Piso 1 - Pinheiros", cep:"05402-918", cidade:"São Paulo",
-    fatura:{numero:"136689559", vencimento:"10/07/2026", valor:"R$ 200,00", cnpjFaturamento:"05.828.732/0001-98"}
-  },
-  {
-    cc:5200, filial:"LUNA ESPLANADA (SOROCABA)", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020101", codigoCliente:"11020101",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Av. Gisele Constantino, 1870 - Loja 324 - Piso Ala Norte - Parque Bela Vista", cep:"18110-650", cidade:"Votorantim",
-    fatura:{numero:"2816", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.116/0001-46 (Mundivox Solutions)"}
-  },
-  {
-    cc:5201, filial:"LUNA SP MARKET", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020409", codigoCliente:"11020409",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Av. das Nações Unidas, 22540 - Loja AC-36 - Vila Almeida", cep:"04795-921", cidade:"São Paulo",
-    fatura:{numero:"21562", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
-  },
-  {
-    cc:5202, filial:"LUNA METRÔ TUCURUVI", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020324", codigoCliente:"11020324",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Av. Dr. Antônio Maria Laet, 566 - Loja L61/1 - L3 - Parada Inglesa", cep:"02240-000", cidade:"São Paulo",
-    fatura:{numero:"20194", vencimento:"25/06/2026", valor:"R$ 807,92 (inclui sublocação de cabos)", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
-  },
-  {
-    cc:5203, filial:"LUNA PÁTIO CIANÊ", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020322", codigoCliente:"11020322",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Av. Doutor Afonso Vergueiro, 823 - Loja 206-9 - Centro", cep:"18035-370", cidade:"Sorocaba",
-    fatura:{numero:"19936", vencimento:"20/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
-  },
-  {
-    cc:5204, filial:"LUNA POLO INDAIATUBA", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020411", codigoCliente:"11020411",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Alameda Filtros Mann, 670 - SUC 74B - Jardim Tropical", cep:"13344-580", cidade:"Indaiatuba",
-    fatura:{numero:"20198", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
-  },
-  {
-    cc:5206, filial:"LUNA MAXI JUNDIAÍ", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020410", codigoCliente:"11020410",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Av. Antônio Frederico Ozanan, 6000 - SUC 1003-A - 1º Piso - Vila Rio Branco", cep:"13212-390", cidade:"Jundiaí",
-    fatura:{numero:"19692", vencimento:"15/06/2026", valor:"R$ 1.047,95 (inclui sublocação de cabos)", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
-  },
-  {
-    cc:5207, filial:"LUNA IGUATEMI CAMPINAS", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020412", codigoCliente:"11020412",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Avenida Iguatemi, 777 - Loja nº 10F - Quadra 21 - Piso 3 - Vila Brandina", cep:"13092-902", cidade:"Campinas",
-    fatura:{numero:"23512", vencimento:"25/07/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
-  },
-  {
-    cc:5208, filial:"LUNA ATRIUM", operacao:"LUNA GELATO", empresa:"LUNA INDUSTRIA DE ALIMENTOS LTDA",
-    cnpjContrato:"64.817.850/0001-60", status:"ATIVO", tipoLink:"BANDA LARGA", velocidade:"600MB",
-    operadora:"VOOA", sla:"12H", contratoPlanilha:"291973", codigoCliente:"291973",
-    contratoDivergente:false,
-    telefoneCadastrado:"—", contatoOperadora:"(11) 3500-9000 (WhatsApp e telefone)",
-    endereco:"Avenida Giovanni Battista Pirelli, nº 155 - Loja nº 263 - Vila Homero Thon", cep:"09111-340", cidade:"Santo André",
-    fatura:{numero:"4095218", vencimento:"05/07/2026", valor:"R$ 251,24", cnpjFaturamento:"06.243.107/0001-47 (VOOA - Internet para sempre)"}
-  },
-  {
-    cc:5209, filial:"LUNA METRÔ ITAQUERA", operacao:"LUNA GELATO", empresa:"LUNA INDUSTRIA DE ALIMENTOS LTDA",
-    cnpjContrato:"64.817.850/0006-74", status:"ATIVO", tipoLink:"BANDA LARGA", velocidade:"600MB",
-    operadora:"VERO", sla:"8H", contratoPlanilha:"2822039", codigoCliente:"2822040",
-    contratoDivergente:true,
-    divergenciaNota:"Planilha registra contrato 2822039, mas a fatura mais recente (unificada 135954813) traz 2822040. Confirme o número com a Vero antes de abrir o chamado.",
-    telefoneCadastrado:"—", contatoOperadora:"103 85 (central) • (11) 93501-2000 (WhatsApp)",
-    endereco:"Avenida José Pinheiro Borges, s/n - Loja LUC 251 - Piso 2 - Itaquera", cep:"08420-092", cidade:"São Paulo",
-    fatura:{numero:"135954813 (fatura unificada)", vencimento:"08/06/2026", valor:"R$ 600,00", cnpjFaturamento:"64.817.850/0006-74"}
-  },
-  {
-    cc:5210, filial:"LUNA BURITI MOGI GUAÇU", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
-    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"60MB",
-    operadora:"NEON", sla:"6H", contratoPlanilha:"— (não informado na planilha)", codigoCliente:"2135728",
-    contratoDivergente:false,
-    contratoAgrupador:"002135817",
-    telefoneCadastrado:"(11) 99711-4332", contatoOperadora:"(62) 3181-0964 (WhatsApp e telefone)",
-    endereco:"Av. Brasil c/ Av. Francisco Franco de Godoy, nº 801 - LUC 089 - Piso 1º - Lot. Cidade Nova Mogi Guaçu", cep:"13845-180", cidade:"Mogi Guaçu",
-    fatura:{numero:"884 (NF) / boleto 36607446", vencimento:"22/06/2026", valor:"R$ 650,00", cnpjFaturamento:"28.661.564/0001-94 (Neon Telecom)"}
-  },
-  {
-    cc:5211, filial:"LUNA PRAÇA DA MOÇA", operacao:"LUNA GELATO", empresa:"LUNA INDUSTRIA DE ALIMENTOS LTDA",
-    cnpjContrato:"64.817.850/0001-60", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
-    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020714", codigoCliente:"11021764",
-    contratoDivergente:true,
-    divergenciaNota:"Planilha registra código 11020714, mas a fatura mais recente (nº 242804) traz o código de cliente 11021764. Use o código da fatura ao abrir o chamado.",
-    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
-    endereco:"Rua Manoel da Nóbrega, 712 - Loja(s) nº 370/371 - Piso 3 Paineira - Centro", cep:"09910-720", cidade:"Diadema",
-    fatura:{numero:"242804", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"27.770.739/0002-10 (Mundivox Networks)"}
-  },
-];
+const SUPABASE_URL = 'https://hygqwiwnvbcgvjnltozk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Qa0yFsvp3ByFfrwpAJ7T1w_Uf_8jQzu';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function protegerPagina() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    window.location.href = 'index.html';
+    return false;
+  }
+  document.getElementById('authOverlay').style.display = 'none';
+  return true;
+}
+
+document.getElementById('btnSairTopo').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  window.location.href = 'index.html';
+});
+
+let UNITS = [];
+
+function mapearLinha(r) {
+  return {
+    cc: r.cc, filial: r.filial, operacao: r.operacao, empresa: r.empresa,
+    cnpjContrato: r.cnpj_contrato, status: r.status, tipoLink: r.tipo_link, velocidade: r.velocidade,
+    operadora: r.operadora, sla: r.sla, contratoPlanilha: r.contrato_planilha, codigoCliente: r.codigo_cliente,
+    contratoDivergente: r.contrato_divergente, divergenciaNota: r.divergencia_nota, contratoAgrupador: r.contrato_agrupador,
+    telefoneCadastrado: r.telefone_cadastrado, contatoOperadora: r.contato_operadora,
+    endereco: r.endereco, cep: r.cep, cidade: r.cidade,
+    fatura: { numero: r.fatura_numero, vencimento: r.fatura_vencimento, valor: r.fatura_valor, cnpjFaturamento: r.fatura_cnpj_faturamento }
+  };
+}
+
+async function carregarUnidades() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '<div class="empty-state">Carregando unidades...</div>';
+  const { data, error } = await supabaseClient.from('unidades_operadoras').select('*').order('cc', { ascending: true });
+  if (error) {
+    grid.innerHTML = '<div class="empty-state">Nao foi possivel carregar os dados agora. Tente atualizar a pagina.</div>';
+    console.error(error);
+    return false;
+  }
+  UNITS = data.map(mapearLinha);
+  return true;
+}
 
 function normalize(s){ return (s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
 function opClass(op){
@@ -495,7 +433,11 @@ function renderGrid(){
   });
 }
 
-function init(){
+async function init(){
+  const autenticado = await protegerPagina();
+  if (!autenticado) return;
+  const ok = await carregarUnidades();
+  if (!ok) return;
   renderStats();
   renderChips();
   renderGrid();
