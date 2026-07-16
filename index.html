@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Ferramentas TI - VMT Telecomunicacoes</title>
+<style>
+  :root { --amarelo:#f8b408; --preto:#111111; --cinza-bg:#f4f4f4; --cinza-borda:#e4e4e4; --texto-secundario:#6b6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI', Arial, sans-serif; background:var(--cinza-bg); color:var(--preto); }
+  .wrap { max-width:900px; margin:0 auto; padding:24px; }
+  .header { background:var(--preto); border-radius:14px; padding:28px 32px; display:flex; align-items:center; gap:20px; position:relative; overflow:hidden; margin-bottom:28px; }
+  .header .logo { height:32px; }
+  .header .titulo { color:#fff; font-size:20px; font-weight:700; border-left:3px solid var(--amarelo); padding-left:20px; }
+  .header .deco { position:absolute; right:-30px; top:-40px; width:130px; height:130px; border-radius:50%; background:var(--amarelo); opacity:0.9; }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .card { background:#fff; border:1px solid var(--cinza-borda); border-radius:12px; padding:24px; text-decoration:none; color:var(--preto); transition:transform .15s; }
+  .card:hover { transform:translateY(-3px); border-color:var(--amarelo); }
+  .card .icone { width:44px; height:44px; border-radius:10px; background:#fdeec2; display:flex; align-items:center; justify-content:center; margin-bottom:14px; }
+  .card .icone svg { width:22px; height:22px; stroke:#f8b408; }
+  .card h3 { margin:0 0 6px 0; font-size:16px; }
+  .card p { margin:0; font-size:13px; color:var(--texto-secundario); }
+  @media (max-width:600px) { .cards { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAh8AAABwCAYAAAC+YBJ3AAAACXBIWXMAAAsSAAALEgHS3X78AAAUA0lEQVR4nO2dUXIauxKGlVSquH4ydwUmK4CsAPLMg8kKjFcQZwVxVhCygsAKjl11eQ5eQcwKDqzgwBPXT741vq1zFAKMpJHUPZr/q6Icn+QwM5JG/avV3Xr1/PysQvA0PxsopYpPTynVVkr1D3ztUim1UUotlFKPxc/WcLcJcgMAAAAAqAWVxAcJjrFSaqSUOvf8mnul1F1ruJtiyAAAAAD54yU+nuZnheC4VUpdBGyhrVJqUnzgDQEAAADyxUl8PM3PeiQQDm2phKIQIePWcHeHcQcAAADkh7X4eJqfFZ6Ozwlb4J5ECLwgAAAAQEaUio+n+VkRPHoX2dtxjHURT9Ia7h4x6AAAAIA8OCk+SHgUmSldxqcttmEGECAAAABAHrw+9hRChIeiLJoFxZsAAAAAoOYc9Xw8zc8ePYXHkkTLimp5aDr0GXhu4cADAgAAAGTAQfHxND8ram5cOTyeTpOdtoa7Vdk/Jq/KyCNdd0kCBEGoAAAAQE35TXw8zc8KUfCHw+N8qVKbg2qGTByKlH1rDXc3PtcCAAAAAD+/iA/ySKwshUCwbRCPjJr3reFuUfW6AAAAAEjPfsDpjaXwKLY/OqHiLwqvSWu4K2JBZpb/C0qxAwAAADXlb8/H0/ysCAb90+IxosZdOMSbXOM8GAAAAKB+mJ6PscXdb2NXHW0Nd2MSOGUg7gMAAACoIab4sDHmt4lSXUckdE7RRe0PAAAAoH68Uf9kuJTFejy0hrtJiics0nWf5mcTi7NkxjXxgPSoxknxs00/NceCbLdGnZQN/Vn/1H9uOp29dtW/27Ax2nex9ztIj/leDEquvtj7WRf0c+3PASb63cZ4jMep9jepc1KDnhOPsaIPGy8xH5ZxFkkzTCwzb9at4c7W2KRCF1Ib0ACIVSF2Sy+H/uQ+UbWNNtU/bdOzXVhSWy6MYnkgPIO998S3L9dGf90J6a+QY3VtLDgWNTeIHJhjrOMxH28PtL+khZ9+Pr3wci3gaT6f+YmOFh+rkmJfLEaevB8fS/7ZW5vCZpHpkRdmwFiOfkuTr/7kQIe24EZMBxsqmvx1m0qf+HtUMyclj5bex7bRl5cR729N2XDTxEIk5Vi9N8YkhyG8FXzNFONsSeOLQ+zqcTaI+HxJbMmr//7nX0Vn/VXy7760hrvkA45iOn6W/LMPreGOw9h2SHCMHau0pmBLL8ekhit3PXncCDhXaB8tRKS2azEh/Uh8zYeSbZIOGQ6brd3Q3FNfxRSNI5oDYgqqY2gjcZt4PJ4+Cj0Or0q+dUD94FKZOwQpxpgybE3qRdjWmPOCekReS977ouDWssDT1EGnA+qMPykmRZrwUDTJf6R7XFjsoUugY6xWvwsUHor62mzXkYB7kkrHeE+uGISHIkHwg/oq9DwxprH6B5PwUNSmVzV7z0MzoGf/wSA81N4YC93+bUNYfmfy/uox9jP0M74uCUp5gbmaaJnaSiU+zEHONdn40I/4coRAiw5OI+VDnwzPyjJNvSm0jf6U8p70afKc2Mx3JQwMYyBp4aHf86lD0HWd6RnzMdeWrIlu/7sAY0yR53clbIFr2pLKY8zG87GuepGKlAmfEB19ioGwQe6L+XJImJzae6KjrlyQIXps6MrTZEQTptT+/Fihn/QRED+Eejs1Vw5xOHWkTSLyp9D5+LLigmRA/fdV8EKsT/N2pVCM/fLqh2hqtL82jnUXHftcCpicboQbKR+6wsRdSvS78kcNPFcX1E8uE6cWVXXxeJ6T8VokWJylRHs7ypIQuDmnBcnUsf0nNDYlbjkf4jPZEq/dBxvx0USkr+CqYk5OKQ1lrwaqvioSxF1K2jSO6vaufLY0DnURVYfo0zyWQzHGMY2zuhhmRe+EjQDs0JwhXVQdokvP6OzpsREfOSnnMrRrta6TjSt9GvQpAidvyFVap8nDl1xXnofo1rhPTxmHNr0bdV+AnGcSHP29pnNyt0QA6gVZnedF7elxWnC9tthW4W6UVKpdD4I6BZOG4JzEVqz6EFrQfU37WCLQK8+mx4JIpntAgLRruMo+hX7HERjNw/mRjKsxLchyWeh+dTlx3kZ8KOYzVMquHSITRw8CyYFksfnosUdZRlMFnck57ePiIES5dI1JMzfhYfIdAoSN871MmDH1R25c2QoQK/HBtXKjY/7LBEHVgNhJpoPAB9s9Sht0llCTBZ2J06oAJOeS+idX4aGZZBIDUkcuaHwVC5Gcbc6Vjch9TaXJy9JpufYLba5bperatKZBPjE55IZ2ZUyr/SbEzbhgvSoAbP2Te0zSeUNikaTSbcgW9Pcyp4UOOC3buuiTFyI1Za7qbYUj/m0O02sq3QrbWbm6E0MBAQK4Oc/o/Ccgl5NlB2zFh0p9mNDT/MzmzBTfFwjCoxwfUQfhYQcECOCmz3RAHGgO56fmOS0+bIz41dP8LEnsBx2nb/Ni+IgPCI9yZh6BaQMIDydiCBBk1QAXPjewIB5IS//YDsaL+GgNdxsyOGVMSRjEZmLh9Vh7nGZ7A+FRio/w6MGN68UVsmAAM/DAgdjcHooxMouM2XgaLmIPVtpusREIrvcxamitCRd8hIeu44HgUj++4nRcwEgfHjMQmfNDdaT+Fh+U9WLj/bh8mp9FESAkPGxc91vHolgdKPxSfISHIuGBdNpqNOUkUiATxH6A2Fztz3H75dVtB2ER/7EIuQXzND+7dYgZuKWtIluwMj+Nr/C4zezQPS6QfQA4gfcDpOAXffGL+CDvxxfLm3gpHf00P6vkMi5SeAshQ8FPNjy0hjsXr8dtQ84T8cVXePQc+gyU08UKFDCC2CMQmysz9uO3g+Vaw10xAS4tb+LlzADygjiJEBIdhbv5T4fV89bRUMJAnsZXeChsY0UB2QeAi0uMPZCAv+3NmyPXGlDZctutij4VIluT+7jwZKzMAmBUpKxD3z3y9EaMyTtjS6zD0nKgivCANykeU7jAARMjzJkgMmM9xl49Pz8fvBQdJrcQFCtx3RruXFbbKHh1nCrCo0MFyBBDE49rT8/SLTx9oAJLy3NfDhsNAOx4Wzgnftt20ZDXYkBbHdy4Cg/bImVNpIrwUNSuEB5xwdgFHHRx5gtIwEuIxrFtlxcKAUJVTTnTKV2Fh6LgKenpn1vyIBSfY5k7A/I0hHqWqsKjU5MibQ/0c//YgB5Nrj3hAuqC+imXuJqtsR37eKR0f48+elu2rgJ3vfes+9vEvb3tZ2nz1KDGmVd6nJnzqh5r+t0f0J8vme+1KmvjWQ+FIuj3SeK7VPTB5Oi2iwml1N4lTqssBtKoNdz5HHC2ETp5Lcmg3B0ZMMdoG5OV72CqKjyU4NL0a6Ndbc+kMQ2AxIlo7REAKG3bZU335Cqi2rSAuKmRCHmgZ3Wdr0b0nFJS1r9ZZL5I23Z5oDHm6h0f19CTO6OYCZezt6SNscK2t63Eh+ZpfnaTqLOKmxt4nlgrMdZjRu3mIjhOoV8a21VTCOHRocwkSfhO+IeebSzQ2LnGfkgSH9/oflzq8ezTpueXvEpd09ipOgZTza1lPFgEPEsRH1tqtyoeQr1F/zHgfcXggcZZFRsyoraSMMe9cxIf6tdD32J11pKEh++ktRLkygwxYE6hI4dPDaYQwkPRdaS8oKEm/H069JxSjJ1tAKBGgvjQ6fAhXfc3Qo9GWJKhriKwTKQE+b8q+XsJ4mNJxjTU3CrJMO/zKWAWUpvGGHe24oejAafHKERBa7grJoN/U0GydcAbqio8eoKExycjZTkWuiz3/ZHvDyU8VMDvqcrMmKRDs6JJ6FpIoHXXUXxIIEbMwIT6RBJaGIYSHopc6R0BY0960Okywtx6JyjBwuQ6cPrzhp7TtpZXLHrO4kNDIqQoc168LO9IiDxU6LxZa7jrVRAeSkiVvuL53yfMl9+Qwfy2999DCg8pQUvX9EwhJ/xDTAVNRFJEnw3XjnvRLkwPjHEulhFrsWwE1HmRLHjXgb1NJo/C3rdPkYLOJQiQjvO2iy1UJ0QH9ZQFKX4jb0pVuANNt9SpsSbgMnS8S0jhoYQEmvrWvqiCBDe4S+Ap57bLfYLTedv0bnF7N98leMc5+/J9iWeRc9ul7N5CIGG+s4m9qUoxv/2M/ygHefD2fJRRBItSpkqZa+w6kPCQsDrnFB6KXpoPEdQ795HvsVYAZUiodXNRk62XFF7HjYAaKLNE7/iEcdxJrbA7SyA8FI1lbq9nCg/Mo+VJ9lGIJj4s2HrW8DgG9wvziVl4aELvtw+YRd09c8nnRwEGj1v8lTGLHNtkMmU2DKnGwgalzn8jZdtz1jpJ+T5xzW3+MR8V0am0IVeznOLjIeOJgtPwuR4kGIuJUbiMA+lnvaSeqLkMwzKhUVA4vPEXmtT2Kcf3iin245xDfCwr1PA4Rps5dahOQYGucLr8bxIEl9rC2cdSigMdI4Ur3CT19TSpRc8qcDZhnUnd9lxjTDVFzKcWHzGEh2I2kF8SK/LUcBm+tbCV34pzf1Sw92PJIBC5tjc5rpvz3OIChxjg8HZyXJPlfUopPmYVa3icgnNiztk1yinqJB6uxnlPUoNOOTxTXOKD41k5V+CS4Gh7DuHHcU0W7/LJg+UCUtTwiOm25pqY7zNfmXC161bo4VYr6nOOCqgQH/xICChvKk3xOnFck0XgpvB8TCMLD8VYka+upz/a4nqwWSgWgo0aV59z9UUZTTLITRJaAEQluvhoDXcplBxXXELu4oNrtS25Xbnc4FLFBwAAOMNZ56PucATapYbLoyR5n5srA0HKmUUAAFCZHMQH1+q8Ce5mLvEhPY4Ge/8AAFCBHMQHDGQ8OGqncBbzsoVLfEgvNgYAAFZg28Uf5N8DAAAAHkB8+APxEYc6bGlg2wUAACoA8QGkUYcgXqRcAgBABSA+AAAAAJAUiA8gDa4AYhdQcwMAACoA8eEPMg/iILWMuAnEBwAAVADiA5xii9YRBWJNAABZkIP44Mo6aYLngyOrg6tUvgtcfY8sGwBAFkB8+FOH7YG6Ir1t0fcAAFCBXLZdOLYHzhtghCDsfqdDfZ+apaA2AACASuQiPrjc0SOm66aCS3xIbleue0O8BwAgG3IRH1xGcsx03VRwibpLwSm3XH0u+aRfAABwAp6Palxk7v3gDHCUKOw6TIftKZTzBwDkBMRHdW4Yrx2bFWO6rcR2vWW8NjJdAADZkIv44HRJ9zPffuFq2wthAqTwelwxXXsL8QEAyImciow9MF57UpOy4D5wCrtbQe06Ybw24j0AAFmRk/jgnKCL1Ms7xuvHhLtdp4zX14woCJYLiA8AQFbkJD64jX9fiKGcBnbRF9+1Dvh9rlwyb7/0BPRrrsIWANBQchIf3EZSUUwAp6Ga0j10A98Ht/H7yhRX06Z25Cgqplki0wUAkBu5HSwnYYXIIUDa5Jo3AyJD3ocEj873xAKkQ23KlVqrkdD2AAAQlNzEB2dQoMkVeWJSHL0+oJXxoQPZQgkQCV4lRQIkRR8P6Jm5hYeC+AAA5Ehu4mPFnPVi0iUDFqs2RIc8PT9KtgVCCRApwu4jtWuMk2Xb9JxlbZqKGcqqAwByJDfxoYStFAsD9plE0U2gtFEdAPmnQwZGCAEyZSw4tk+XBMJdIBHSJpG4InEjBXg9AABZkqv4kLBFYHJBQZN/kcEcO2zJtMnATsg4/vQsdlVVgGwEeT80lyRCHkncuZyG26Z+mFK/fBbi7dA8IMUWAJArbzJ9rluKD5DIpeGxMCtXPpKBbxtGtEPCJRRatPgGbk7IyEsy0oo8IV+N3x9IqO1niei2Dd2uMeAs5Q4AAFHJVXxMafKWbmDOjUDRQwGjMagiQLT343Oie/Wln7A9YwCvBwAga3LcdtHkftx9FapswUwExX7kCrweAICsyVl8LARlvkjEV4BsMj/Jl5sZvB4AgNzJWXwo8n5glX4cXwEyhbCLwhbCDgDQBHIXHyu4sEvxFSAQduEZo64HAKAJ5C4+FMUoYJV+Gh8BAmEXlhkOkAMANIUmiA9FR6JjlX4aHwFSCLv71DeaIUtstwAAmkRTxMeGBAg4jY8AGZPxBH5ssd0CAGgaTREfijIIrgXch3RcBcgG8R+VuDEKzQEAQCNokvhQZFRnAu5DOq4CRB/0BgHixjXObwEANJGmiQ9Fq3QIkHKuHLeqHhG34MQMwgMA0FSaKD4UBIgVPtkXU2xtWTFDBV4AQJNpqvhQECAn+VTBOEKAnAbCAwDQeJosPhQZgS8C7kMS1wGOzi8EyDvEgPzGNYQHAABAfCgqlHUNQ/ny/B8CxiHoIFSk4f6/bRFcCgAABMTH/5k23FCu6flDV9jUAqTJhciW1AYQHgAAQEB8/IM2lE2LAymEQS9irQld4O1TA71LMxpTqOMBAAAGEB+/ogtmfSBvQM5sSRCMElXXnJDIacI5O3oLC5VLAQDgABAfh7kjQ/lN4s0FQHs7qgaWurIiT0DOXpDC29HBIXEAAHAciI/jbKho1tuMYhYKb8578nasGO9jQgY6J3H3QG0LbwcAAJQA8VHOioz1+xqLkDVlW3TojBsJmOKuznE2WnQMBLUtAACIBuLDngWJEG0s67BtYIoOqdkWK/IWvCVPSF22YyA6AADAE4gPd7Sx7JBhl5ieOyPDKFl07LMiT4jkdl2TQHoL0QEAAP68Qdt5syHDPiWDOSKDdMlwL1sKcFzQzzrHHBxq1+LTZ7qfNbXpHcQGAACE4dXz8zOaMjwD+vTocxH4CmuqHbGgTxPqSLSNNh1EFCPLvbblDMwFAPDRoU9KVkxzziD1BSE+0jEgA9qjK/bo91NsDGHxSL9j9f0PenLoGW3b3vt7Lfy2B0SabstHeuFRDAwAAGKjlPofPUg9nP28UEoAAAAASUVORK5CYII=" alt="comm">
+    <div class="titulo">Ferramentas TI &bull; VMT Telecomunicacoes</div>
+    <div class="deco"></div>
+  </div>
+  <div class="cards">
+    <a class="card" href="painel_banco_de_horas.html">
+      <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+      <h3>Painel Banco de Horas</h3>
+      <p>Suba a planilha semanal e visualize saldos positivos e negativos da equipe.</p>
+    </a>
+    <a class="card" href="escala_plantao.html">
+      <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+      <h3>Escala de Plantao</h3>
+      <p>Monte a escala de fim de semana ou feriado e baixe como imagem ou PDF.</p>
+    </a>
+    <a class="card" href="consulta_operadoras.html">
+      <div class="icone"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <h3>Consulta de Operadoras</h3>
+      <p>Dados de contrato, fatura e contato das operadoras de link por unidade.</p>
+    </a>
+  </div>
+</div>
+</body>
+</html>

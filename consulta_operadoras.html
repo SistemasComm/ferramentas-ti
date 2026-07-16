@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta de Operadoras • comm</title>
+<style>
+  :root{
+    --black:#171717;
+    --gold:#e3a935;
+    --gold-dark:#c78f22;
+    --gold-bg:#fbecd0;
+    --pink:#e0645c;
+    --pink-bg:#fbdfe0;
+    --purple:#8b5fbf;
+    --purple-bg:#ece3f7;
+    --blue:#4c8bf5;
+    --blue-bg:#e1eafd;
+    --green:#2e9e5b;
+    --green-bg:#dcf3e6;
+    --bg:#f2f2f4;
+    --card:#ffffff;
+    --text:#1a1a1a;
+    --muted:#6b7280;
+    --border:#e6e6e9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 24px 60px;}
+
+  header.top{
+    position:relative;
+    background:var(--black);
+    border-radius:20px;
+    padding:26px 32px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    top:-40px; right:-30px;
+    width:150px; height:150px;
+    border-radius:50%;
+    background:var(--gold);
+    opacity:.95;
+  }
+  .logo{
+    display:flex; align-items:baseline; gap:2px; font-weight:800; font-size:26px;
+    color:#fff; letter-spacing:-0.5px; z-index:1;
+  }
+  .logo .dot{color:var(--gold);font-size:14px;position:relative;top:-10px;margin-right:1px;}
+  .divider{width:1px;height:40px;background:rgba(255,255,255,.25);z-index:1;}
+  .title-block{z-index:1;}
+  .title-block h1{margin:0; color:#fff; font-size:20px; font-weight:800; letter-spacing:.3px;}
+  .title-block p{margin:4px 0 0; color:rgba(255,255,255,.65); font-size:13px;}
+
+  .section-title{
+    font-size:13px; font-weight:800; letter-spacing:.6px; text-transform:uppercase;
+    margin:30px 0 12px; padding-bottom:10px; border-bottom:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .section-title span.count{font-weight:600; text-transform:none; letter-spacing:0; color:var(--muted); font-size:12.5px;}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.stats{grid-template-columns:1fr;}}
+  .stat-card{
+    background:var(--card); border-radius:var(--radius); padding:18px;
+    display:flex; align-items:center; gap:14px; border:1px solid var(--border);
+  }
+  .stat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon svg{width:20px;height:20px;}
+  .stat-icon.gold{background:var(--gold-bg);color:var(--gold-dark);}
+  .stat-icon.pink{background:var(--pink-bg);color:var(--pink);}
+  .stat-icon.purple{background:var(--purple-bg);color:var(--purple);}
+  .stat-icon.blue{background:var(--blue-bg);color:var(--blue);}
+  .stat-label{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .stat-value{font-size:19px;font-weight:800;color:var(--text);}
+
+  .filter-card{
+    background:var(--card); border-radius:var(--radius); border:1px solid var(--border);
+    padding:20px; margin-top:16px;
+  }
+  .search-box{position:relative;}
+  .search-box input{
+    width:100%; padding:13px 16px 13px 42px; border-radius:11px; border:1.5px solid var(--border);
+    font-size:14.5px; font-family:inherit; outline:none; transition:border-color .15s; background:#fafafb;
+  }
+  .search-box input:focus{border-color:var(--gold);background:#fff;}
+  .search-box svg{position:absolute; left:14px; top:50%; transform:translateY(-50%); width:18px;height:18px; color:var(--muted);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .chip{
+    border:1.5px solid var(--border); background:#fff; border-radius:20px; padding:8px 16px;
+    font-family:inherit; font-weight:700; font-size:12.5px; cursor:pointer; color:var(--text);
+  }
+  .chip:hover{border-color:var(--gold);}
+  .chip.active{background:var(--black); color:#fff; border-color:var(--black);}
+
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:18px;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .unit-card{background:var(--card); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden;}
+  .unit-head{padding:18px 20px 14px; border-bottom:1px solid var(--border);}
+  .unit-head-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+  .unit-name{font-size:16.5px; font-weight:800; margin:0;}
+  .unit-sub{font-size:12.5px; color:var(--muted); margin-top:2px;}
+  .badges{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;}
+  .badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:10.5px; font-weight:800; letter-spacing:.3px; text-transform:uppercase;}
+  .badge.status-ativo{background:var(--green-bg); color:var(--green);}
+  .badge.op-mundivox{background:var(--blue-bg); color:var(--blue);}
+  .badge.op-vero{background:var(--pink-bg); color:var(--pink);}
+  .badge.op-neon{background:var(--purple-bg); color:var(--purple);}
+  .badge.op-vooa{background:var(--gold-bg); color:var(--gold-dark);}
+  .badge.link-type{background:#f0f0f2; color:var(--text);}
+
+  .contact-strip{
+    margin:14px 20px 0; padding:14px 16px; border-radius:11px; background:#faf6ec;
+    border:1px solid var(--gold-bg); display:flex; align-items:center; gap:12px;
+  }
+  .contact-strip svg{width:20px;height:20px;color:var(--gold-dark); flex-shrink:0;}
+  .contact-strip .k{font-size:10.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--gold-dark);}
+  .contact-strip .v{font-size:14.5px; font-weight:700; color:var(--text); word-break:break-word;}
+
+  .unit-body{padding:16px 20px 6px;}
+  .detail-row{display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px dashed var(--border); font-size:13px;}
+  .detail-row:last-child{border-bottom:none;}
+  .detail-row .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .detail-row .v{text-align:right; font-weight:700;}
+  .detail-row .v.mono{font-family:'SF Mono',Consolas,monospace; font-size:12.5px;}
+  .warn-note{
+    margin:10px 20px 0; padding:10px 12px; border-radius:9px; background:var(--pink-bg); color:#a33e38;
+    font-size:12px; font-weight:600; display:flex; gap:8px; align-items:flex-start;
+  }
+  .warn-note svg{width:15px;height:15px; flex-shrink:0; margin-top:1px;}
+
+  .more-toggle{
+    display:block; width:100%; text-align:left; background:none; border:none; padding:12px 20px;
+    font-family:inherit; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer;
+    border-top:1px solid var(--border); margin-top:10px;
+  }
+  .more-toggle:hover{color:var(--text);}
+  .more-content{display:none; padding:0 20px 4px;}
+  .more-content.show{display:block;}
+
+  .unit-footer{padding:14px 20px 18px; display:flex; gap:10px;}
+  .btn{
+    border:none; border-radius:11px; padding:11px 16px; font-family:inherit; font-weight:700; font-size:13px;
+    cursor:pointer; transition:opacity .15s; display:inline-flex; align-items:center; gap:8px; flex:1; justify-content:center;
+  }
+  .btn svg{width:15px;height:15px;}
+  .btn-gold{background:var(--gold); color:var(--black);}
+  .btn-gold:hover{opacity:.88;}
+  .btn-gold.copied{background:var(--green); color:#fff;}
+
+  .empty-state{padding:60px 20px; text-align:center; color:var(--muted); grid-column:1/-1;}
+  .empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.4;}
+  .footer-note{margin-top:24px; font-size:11.5px; color:var(--muted); text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo"><span class="dot">°</span>comm</div>
+    <div class="divider"></div>
+    <div class="title-block">
+      <h1>CONSULTA DE OPERADORAS • ABERTURA DE CHAMADO</h1>
+      <p>Luna Gelato & Quiosques sem serviços gerenciados • dados para acionamento das operadoras de link</p>
+    </div>
+  </header>
+
+  <div class="section-title">VISÃO GERAL <span class="count" id="overview-count"></span></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="section-title" style="margin-top:30px;">BUSCAR UNIDADE</div>
+  <div class="filter-card">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar por unidade, cidade, empresa ou centro de custo…">
+    </div>
+    <div class="chips" id="opChips"></div>
+  </div>
+
+  <div class="section-title" style="margin-top:30px;">
+    UNIDADES <span class="count" id="results-count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <p class="footer-note">Dados extraídos das faturas das operadoras e da base de links • comm • uso interno</p>
+</div>
+
+<script>
+const UNITS = [
+  {
+    cc:250, filial:"QUIOSQUE ROBOROCK - ELDORADO", operacao:"ROBOROCK", empresa:"VMT TELECOMUNICAÇÕES SA",
+    cnpjContrato:"05.828.732/0001-98", status:"ATIVO", tipoLink:"BANDA LARGA", velocidade:"600MB",
+    operadora:"VERO", sla:"8H", contratoPlanilha:"2856454", codigoCliente:"42813",
+    contratoDivergente:false,
+    telefoneCadastrado:"(11) 94378-6299", contatoOperadora:"103 85 (central) • (11) 93501-2000 (WhatsApp)",
+    endereco:"Avenida Rebouças, 3970 - Quiosque Q-22 - Piso 1 - Pinheiros", cep:"05402-918", cidade:"São Paulo",
+    fatura:{numero:"136689559", vencimento:"10/07/2026", valor:"R$ 200,00", cnpjFaturamento:"05.828.732/0001-98"}
+  },
+  {
+    cc:5200, filial:"LUNA ESPLANADA (SOROCABA)", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020101", codigoCliente:"11020101",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Av. Gisele Constantino, 1870 - Loja 324 - Piso Ala Norte - Parque Bela Vista", cep:"18110-650", cidade:"Votorantim",
+    fatura:{numero:"2816", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.116/0001-46 (Mundivox Solutions)"}
+  },
+  {
+    cc:5201, filial:"LUNA SP MARKET", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020409", codigoCliente:"11020409",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Av. das Nações Unidas, 22540 - Loja AC-36 - Vila Almeida", cep:"04795-921", cidade:"São Paulo",
+    fatura:{numero:"21562", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
+  },
+  {
+    cc:5202, filial:"LUNA METRÔ TUCURUVI", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020324", codigoCliente:"11020324",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Av. Dr. Antônio Maria Laet, 566 - Loja L61/1 - L3 - Parada Inglesa", cep:"02240-000", cidade:"São Paulo",
+    fatura:{numero:"20194", vencimento:"25/06/2026", valor:"R$ 807,92 (inclui sublocação de cabos)", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
+  },
+  {
+    cc:5203, filial:"LUNA PÁTIO CIANÊ", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020322", codigoCliente:"11020322",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Av. Doutor Afonso Vergueiro, 823 - Loja 206-9 - Centro", cep:"18035-370", cidade:"Sorocaba",
+    fatura:{numero:"19936", vencimento:"20/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
+  },
+  {
+    cc:5204, filial:"LUNA POLO INDAIATUBA", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020411", codigoCliente:"11020411",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Alameda Filtros Mann, 670 - SUC 74B - Jardim Tropical", cep:"13344-580", cidade:"Indaiatuba",
+    fatura:{numero:"20198", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
+  },
+  {
+    cc:5206, filial:"LUNA MAXI JUNDIAÍ", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020410", codigoCliente:"11020410",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Av. Antônio Frederico Ozanan, 6000 - SUC 1003-A - 1º Piso - Vila Rio Branco", cep:"13212-390", cidade:"Jundiaí",
+    fatura:{numero:"19692", vencimento:"15/06/2026", valor:"R$ 1.047,95 (inclui sublocação de cabos)", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
+  },
+  {
+    cc:5207, filial:"LUNA IGUATEMI CAMPINAS", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020412", codigoCliente:"11020412",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Avenida Iguatemi, 777 - Loja nº 10F - Quadra 21 - Piso 3 - Vila Brandina", cep:"13092-902", cidade:"Campinas",
+    fatura:{numero:"23512", vencimento:"25/07/2026", valor:"R$ 650,00", cnpjFaturamento:"54.101.709/0001-02 (Mundivox Data)"}
+  },
+  {
+    cc:5208, filial:"LUNA ATRIUM", operacao:"LUNA GELATO", empresa:"LUNA INDUSTRIA DE ALIMENTOS LTDA",
+    cnpjContrato:"64.817.850/0001-60", status:"ATIVO", tipoLink:"BANDA LARGA", velocidade:"600MB",
+    operadora:"VOOA", sla:"12H", contratoPlanilha:"291973", codigoCliente:"291973",
+    contratoDivergente:false,
+    telefoneCadastrado:"—", contatoOperadora:"(11) 3500-9000 (WhatsApp e telefone)",
+    endereco:"Avenida Giovanni Battista Pirelli, nº 155 - Loja nº 263 - Vila Homero Thon", cep:"09111-340", cidade:"Santo André",
+    fatura:{numero:"4095218", vencimento:"05/07/2026", valor:"R$ 251,24", cnpjFaturamento:"06.243.107/0001-47 (VOOA - Internet para sempre)"}
+  },
+  {
+    cc:5209, filial:"LUNA METRÔ ITAQUERA", operacao:"LUNA GELATO", empresa:"LUNA INDUSTRIA DE ALIMENTOS LTDA",
+    cnpjContrato:"64.817.850/0006-74", status:"ATIVO", tipoLink:"BANDA LARGA", velocidade:"600MB",
+    operadora:"VERO", sla:"8H", contratoPlanilha:"2822039", codigoCliente:"2822040",
+    contratoDivergente:true,
+    divergenciaNota:"Planilha registra contrato 2822039, mas a fatura mais recente (unificada 135954813) traz 2822040. Confirme o número com a Vero antes de abrir o chamado.",
+    telefoneCadastrado:"—", contatoOperadora:"103 85 (central) • (11) 93501-2000 (WhatsApp)",
+    endereco:"Avenida José Pinheiro Borges, s/n - Loja LUC 251 - Piso 2 - Itaquera", cep:"08420-092", cidade:"São Paulo",
+    fatura:{numero:"135954813 (fatura unificada)", vencimento:"08/06/2026", valor:"R$ 600,00", cnpjFaturamento:"64.817.850/0006-74"}
+  },
+  {
+    cc:5210, filial:"LUNA BURITI MOGI GUAÇU", operacao:"LUNA GELATO", empresa:"VENETO ALIMENTOS LTDA",
+    cnpjContrato:"03.418.924/0001-09", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"60MB",
+    operadora:"NEON", sla:"6H", contratoPlanilha:"— (não informado na planilha)", codigoCliente:"2135728",
+    contratoDivergente:false,
+    contratoAgrupador:"002135817",
+    telefoneCadastrado:"(11) 99711-4332", contatoOperadora:"(62) 3181-0964 (WhatsApp e telefone)",
+    endereco:"Av. Brasil c/ Av. Francisco Franco de Godoy, nº 801 - LUC 089 - Piso 1º - Lot. Cidade Nova Mogi Guaçu", cep:"13845-180", cidade:"Mogi Guaçu",
+    fatura:{numero:"884 (NF) / boleto 36607446", vencimento:"22/06/2026", valor:"R$ 650,00", cnpjFaturamento:"28.661.564/0001-94 (Neon Telecom)"}
+  },
+  {
+    cc:5211, filial:"LUNA PRAÇA DA MOÇA", operacao:"LUNA GELATO", empresa:"LUNA INDUSTRIA DE ALIMENTOS LTDA",
+    cnpjContrato:"64.817.850/0001-60", status:"ATIVO", tipoLink:"DEDICADO", velocidade:"50MB",
+    operadora:"MUNDIVOX", sla:"4H", contratoPlanilha:"11020714", codigoCliente:"11021764",
+    contratoDivergente:true,
+    divergenciaNota:"Planilha registra código 11020714, mas a fatura mais recente (nº 242804) traz o código de cliente 11021764. Use o código da fatura ao abrir o chamado.",
+    telefoneCadastrado:"—", contatoOperadora:"(11) 4550-9000 • vip@mundivox.com",
+    endereco:"Rua Manoel da Nóbrega, 712 - Loja(s) nº 370/371 - Piso 3 Paineira - Centro", cep:"09910-720", cidade:"Diadema",
+    fatura:{numero:"242804", vencimento:"25/06/2026", valor:"R$ 650,00", cnpjFaturamento:"27.770.739/0002-10 (Mundivox Networks)"}
+  },
+];
+
+function normalize(s){ return (s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+function opClass(op){
+  const o = normalize(op);
+  if(o.includes("mundivox")) return "op-mundivox";
+  if(o.includes("vero")) return "op-vero";
+  if(o.includes("neon")) return "op-neon";
+  if(o.includes("vooa")) return "op-vooa";
+  return "op-mundivox";
+}
+
+let activeOp = "todas";
+
+function renderStats(){
+  const total = UNITS.length;
+  const operadoras = [...new Set(UNITS.map(u=>u.operadora))];
+  const empresas = [...new Set(UNITS.map(u=>u.empresa))];
+  const ativos = UNITS.filter(u=>normalize(u.status)==="ativo").length;
+
+  document.getElementById("stats").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div>
+      <div><div class="stat-label">Unidades cadastradas</div><div class="stat-value">${total}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <div><div class="stat-label">Operadoras distintas</div><div class="stat-value">${operadoras.length}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div><div class="stat-label">Unidades ativas</div><div class="stat-value">${ativos}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="stat-label">Empresas contratantes</div><div class="stat-value">${empresas.length}</div></div>
+    </div>
+  `;
+  document.getElementById("overview-count").textContent = `${operadoras.join(", ")}`;
+}
+
+function renderChips(){
+  const operadoras = ["todas", ...new Set(UNITS.map(u=>u.operadora))];
+  document.getElementById("opChips").innerHTML = operadoras.map(op=>{
+    const label = op === "todas" ? "Todas as operadoras" : op;
+    return `<button class="chip ${op===activeOp?'active':''}" data-op="${op}">${label}</button>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ activeOp = btn.dataset.op; renderChips(); renderGrid(); });
+  });
+}
+
+function buildCopyText(u){
+  let lines = [
+    `Unidade: ${u.filial} (CC ${u.cc}) — ${u.operacao}`,
+    `Empresa: ${u.empresa} — CNPJ ${u.cnpjContrato}`,
+    `Endereço: ${u.endereco} — CEP ${u.cep} — ${u.cidade}`,
+    `Operadora: ${u.operadora} (SLA ${u.sla})`,
+    `Tipo de link: ${u.tipoLink} — ${u.velocidade}`,
+    `Nº do contrato / código do cliente: ${u.codigoCliente}`,
+  ];
+  if(u.contratoAgrupador) lines.push(`Contrato agrupador: ${u.contratoAgrupador}`);
+  if(u.telefoneCadastrado && u.telefoneCadastrado !== "—") lines.push(`Telefone cadastrado: ${u.telefoneCadastrado}`);
+  lines.push(`Contato da operadora: ${u.contatoOperadora}`);
+  lines.push(`Última fatura: nº ${u.fatura.numero} — venc. ${u.fatura.vencimento} — ${u.fatura.valor}`);
+  if(u.contratoDivergente) lines.push(`⚠ ATENÇÃO: ${u.divergenciaNota}`);
+  return lines.join("\n");
+}
+
+function escapeHtml(s){
+  if(s===undefined||s===null) return "";
+  return s.toString().replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function cardHtml(u, idx){
+  const divergWarn = u.contratoDivergente ? `
+    <div class="warn-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>${escapeHtml(u.divergenciaNota)}</span>
+    </div>` : "";
+
+  return `
+  <div class="unit-card">
+    <div class="unit-head">
+      <div class="unit-head-top">
+        <div>
+          <h3 class="unit-name">${escapeHtml(u.filial)}</h3>
+          <div class="unit-sub">CC ${u.cc} • ${escapeHtml(u.empresa)}</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge status-ativo">${escapeHtml(u.status)}</span>
+        <span class="badge ${opClass(u.operadora)}">${escapeHtml(u.operadora)}</span>
+        <span class="badge link-type">${escapeHtml(u.tipoLink)} • ${escapeHtml(u.velocidade)}</span>
+        <span class="badge link-type">SLA ${escapeHtml(u.sla)}</span>
+      </div>
+    </div>
+
+    <div class="contact-strip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <div><div class="k">Contato da operadora</div><div class="v">${escapeHtml(u.contatoOperadora)}</div></div>
+    </div>
+
+    ${divergWarn}
+
+    <div class="unit-body">
+      <div class="detail-row"><span class="k">Nº contrato / código cliente</span><span class="v mono">${escapeHtml(u.codigoCliente)}</span></div>
+      <div class="detail-row"><span class="k">CNPJ do contrato</span><span class="v mono">${escapeHtml(u.cnpjContrato)}</span></div>
+      <div class="detail-row"><span class="k">Endereço</span><span class="v">${escapeHtml(u.endereco)}</span></div>
+      <div class="detail-row"><span class="k">CEP / Cidade</span><span class="v">${escapeHtml(u.cep)} — ${escapeHtml(u.cidade)}</span></div>
+    </div>
+
+    <button class="more-toggle" data-idx="${idx}">+ Mais dados (fatura de referência)</button>
+    <div class="more-content" id="more-${idx}">
+      <div class="detail-row"><span class="k">Última fatura</span><span class="v mono">${escapeHtml(u.fatura.numero)}</span></div>
+      <div class="detail-row"><span class="k">Vencimento / Valor</span><span class="v">${escapeHtml(u.fatura.vencimento)} — ${escapeHtml(u.fatura.valor)}</span></div>
+      <div class="detail-row"><span class="k">CNPJ faturamento</span><span class="v mono">${escapeHtml(u.fatura.cnpjFaturamento)}</span></div>
+      ${u.telefoneCadastrado && u.telefoneCadastrado !== "—" ? `<div class="detail-row"><span class="k">Telefone cadastrado</span><span class="v">${escapeHtml(u.telefoneCadastrado)}</span></div>` : ""}
+      ${u.contratoAgrupador ? `<div class="detail-row"><span class="k">Contrato agrupador</span><span class="v mono">${escapeHtml(u.contratoAgrupador)}</span></div>` : ""}
+    </div>
+
+    <div class="unit-footer">
+      <button class="btn btn-gold" data-copy="${idx}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar dados do chamado
+      </button>
+    </div>
+  </div>`;
+}
+
+function renderGrid(){
+  const q = normalize(document.getElementById("searchInput").value.trim());
+  const filtered = UNITS.filter(u=>{
+    if(activeOp !== "todas" && u.operadora !== activeOp) return false;
+    if(q){
+      const hay = normalize(`${u.filial} ${u.cidade} ${u.empresa} ${u.cc} ${u.operadora}`);
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("results-count").textContent = `${filtered.length} de ${UNITS.length} unidades`;
+
+  const grid = document.getElementById("grid");
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div>Nenhuma unidade encontrada com esses filtros.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((u, i)=>cardHtml(u, UNITS.indexOf(u))).join("");
+
+  grid.querySelectorAll(".more-toggle").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const idx = btn.dataset.idx;
+      const el = document.getElementById("more-"+idx);
+      el.classList.toggle("show");
+      btn.textContent = el.classList.contains("show") ? "− Ocultar dados da fatura" : "+ Mais dados (fatura de referência)";
+    });
+  });
+
+  grid.querySelectorAll("[data-copy]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const idx = parseInt(btn.dataset.copy);
+      const text = buildCopyText(UNITS[idx]);
+      try{
+        await navigator.clipboard.writeText(text);
+      }catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+      }
+      const original = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copiado!`;
+      setTimeout(()=>{ btn.classList.remove("copied"); btn.innerHTML = original; }, 1800);
+    });
+  });
+}
+
+function init(){
+  renderStats();
+  renderChips();
+  renderGrid();
+  document.getElementById("searchInput").addEventListener("input", renderGrid);
+}
+init();
+</script>
+</body>
+</html>

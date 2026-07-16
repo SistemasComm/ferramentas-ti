@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Painel Banco de Horas - VMT TI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --amarelo: #f8b408;
+    --preto: #111111;
+    --cinza-bg: #f4f4f4;
+    --cinza-borda: #e4e4e4;
+    --texto-secundario: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Segoe UI', Arial, sans-serif; background:var(--cinza-bg); color:var(--preto); }
+  .wrap { max-width:1200px; margin:0 auto; padding:24px; }
+
+  .header { background:var(--preto); border-radius:14px; padding:24px 32px; display:flex; align-items:center; justify-content:space-between; position:relative; overflow:hidden; margin-bottom:20px; flex-wrap:wrap; gap:16px; }
+  .header .logo { height:32px; }
+  .header .titulo { text-align:left; margin-left:24px; flex:1; min-width:260px; border-left:3px solid var(--amarelo); padding-left:20px; }
+  .header .titulo h1 { color:#fff; font-size:22px; margin:0 0 4px 0; letter-spacing:0.5px; }
+  .header .titulo p { color:#cfcfcf; font-size:12.5px; margin:0; }
+  .header .deco { position:absolute; right:-30px; top:-40px; width:130px; height:130px; border-radius:50%; background:var(--amarelo); opacity:0.9; }
+
+  .upload-card { background:#fff; border:2px dashed var(--cinza-borda); border-radius:12px; padding:20px 24px; margin-bottom:20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .upload-card input[type=file] { flex:1; min-width:220px; }
+  .upload-card .btn { background:var(--amarelo); color:var(--preto); border:none; padding:10px 18px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; }
+  .upload-card .btn:hover { filter:brightness(0.95); }
+  .upload-card .status { font-size:12.5px; color:var(--texto-secundario); flex-basis:100%; }
+  .upload-card .status.erro { color:#c0392b; font-weight:600; }
+  .upload-card .status.ok { color:#1a7a3c; font-weight:600; }
+
+  .acoes { display:flex; justify-content:flex-end; margin-bottom:16px; }
+  .btn-baixar { background:var(--preto); color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .btn-baixar:hover:not(:disabled) { filter:brightness(1.2); }
+  .btn-baixar:disabled { opacity:0.4; cursor:not-allowed; }
+  .btn-baixar svg { width:16px; height:16px; }
+  .btn-baixar.secundario { background:#fff; color:var(--preto); border:2px solid var(--preto); }
+  .btn-baixar.secundario:hover:not(:disabled) { background:#f4f4f4; }
+
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+  .kpi { background:#fff; border-radius:12px; padding:18px 20px; display:flex; align-items:center; gap:14px; border:1px solid var(--cinza-borda); }
+  .kpi .icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .kpi .icon svg { width:22px; height:22px; }
+  .kpi .label { font-size:11px; color:var(--texto-secundario); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px; }
+  .kpi .value { font-size:21px; font-weight:700; color:var(--preto); }
+  .kpi .value.small { font-size:15px; font-weight:600; }
+
+  .grid2 { display:grid; grid-template-columns:1.3fr 1fr; gap:16px; margin-bottom:20px; }
+  .card { background:#fff; border-radius:12px; padding:20px 22px; border:1px solid var(--cinza-borda); }
+  .card h3 { font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:var(--preto); margin:0 0 18px 0; font-weight:700; }
+
+  .secao-titulo { font-size:15px; font-weight:700; color:var(--preto); text-transform:uppercase; letter-spacing:0.5px; margin:0 0 14px 0; padding-bottom:8px; border-bottom:2px solid var(--amarelo); }
+  .secao-titulo-neg { border-bottom-color:#c0392b; margin-top:8px; }
+
+  .barra-row { display:flex; align-items:center; margin-bottom:14px; gap:10px; }
+  .barra-nome { width:190px; font-size:12.5px; color:var(--preto); flex-shrink:0; }
+  .barra-track { flex:1; background:#f0f0f0; border-radius:6px; height:22px; position:relative; overflow:hidden; }
+  .barra-fill { height:100%; border-radius:6px; display:flex; align-items:center; justify-content:flex-end; padding-right:8px; }
+  .barra-fill span { font-size:11.5px; font-weight:700; color:#fff; white-space:nowrap; }
+
+  .donut-wrap { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+  .donut { width:150px; height:150px; border-radius:50%; flex-shrink:0; position:relative; }
+  .donut::after { content:''; position:absolute; inset:22px; background:#fff; border-radius:50%; }
+  .legenda-list { flex:1; min-width:160px; }
+  .legenda-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:12.5px; }
+  .legenda-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .legenda-txt strong { display:block; font-size:12.5px; }
+  .legenda-txt small { color:var(--texto-secundario); }
+
+  table { width:100%; border-collapse:collapse; margin-top:4px; }
+  thead tr { background:var(--preto); }
+  thead th { color:#fff; text-align:left; padding:12px 14px; font-size:11px; text-transform:uppercase; letter-spacing:0.4px; }
+  thead th:last-child, tbody td:last-child { text-align:right; }
+  tbody td { padding:11px 14px; font-size:13px; border-bottom:1px solid var(--cinza-borda); }
+  tbody tr:last-child td { border-bottom:none; }
+  tbody td.saldo { font-weight:700; color:var(--preto); }
+
+  .footer { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--texto-secundario); font-size:12px; padding:4px 4px; flex-wrap:wrap; }
+  .footer .info { display:flex; align-items:center; gap:8px; }
+  .footer svg { width:14px; height:14px; }
+  .link-limpar { color:#c0392b; cursor:pointer; text-decoration:underline; background:none; border:none; font-size:12px; padding:0; }
+
+  .historico { margin-top:20px; }
+  .historico summary { cursor:pointer; font-size:13px; font-weight:600; color:var(--preto); padding:8px 0; }
+  .historico-item { display:flex; justify-content:space-between; font-size:12.5px; padding:8px 4px; border-bottom:1px solid var(--cinza-borda); color:#333; }
+  .historico-item:last-child { border-bottom:none; }
+
+  .vazio { color:var(--texto-secundario); font-size:13px; padding:8px 0; }
+
+  @media (max-width:860px) {
+    .kpis { grid-template-columns:repeat(2,1fr); }
+    .grid2 { grid-template-columns:1fr; }
+    .header { flex-direction:column; align-items:flex-start; }
+    .header .titulo { margin-left:0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="upload-card">
+    <label style="font-size:13px; font-weight:600;">Planilha da semana:</label>
+    <input type="file" id="fileInput" accept=".xlsx,.xls">
+    <button class="btn" id="btnProcessar">Processar planilha</button>
+    <div class="status" id="status">Nenhum arquivo carregado ainda. Selecione o .xlsx exportado desta semana.</div>
+  </div>
+
+  <div class="acoes">
+    <button class="btn-baixar secundario" id="btnBaixarPDF" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      Baixar PDF
+    </button>
+    <button class="btn-baixar" id="btnBaixar" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      Baixar imagem do painel
+    </button>
+  </div>
+
+  <div id="areaExportar">
+  <div class="header">
+    <img class="logo" src="data:image/png;base64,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" alt="comm">
+    <div class="titulo">
+      <h1>PAINEL BANCO DE HORAS &bull; TI VMT</h1>
+      <p>Saldos positivos e negativos &bull; referencia: coluna AI (Saldo a transportar)</p>
+    </div>
+    <div class="deco"></div>
+  </div>
+
+  <div id="conteudo" style="display:none;">
+    <div class="secao-titulo">Saldos Positivos</div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="icon" style="background:#fdeec2;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f8b408" stroke-width="2"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div><div class="label">Colaboradores positivos</div><div class="value" id="kpiColaboradores">-</div></div>
+      </div>
+      <div class="kpi">
+        <div class="icon" style="background:#fde2c8;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e8730a" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div><div class="label">Saldo total positivo</div><div class="value" id="kpiSaldoTotal">-</div></div>
+      </div>
+      <div class="kpi">
+        <div class="icon" style="background:#e9dcf7;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6b21a8" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        </div>
+        <div><div class="label">Maior saldo</div><div class="value" id="kpiMaiorSaldo">-</div></div>
+      </div>
+      <div class="kpi">
+        <div class="icon" style="background:#fdeec2;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f8b408" stroke-width="2"><path d="M3 21h18"/><path d="M6 21V8l6-4 6 4v13"/><path d="M10 21v-6h4v6"/></svg>
+        </div>
+        <div><div class="label">Setor</div><div class="value small" id="kpiSetor">-</div></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Ranking de saldo positivo</h3>
+        <div id="barras"></div>
+      </div>
+      <div class="card">
+        <h3>Participacao no saldo positivo</h3>
+        <div class="donut-wrap">
+          <div class="donut" id="donut"></div>
+          <div class="legenda-list" id="legendas"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:28px;">
+      <h3>Detalhamento dos saldos positivos</h3>
+      <table>
+        <thead><tr><th>Matricula</th><th>Colaborador</th><th>Setor</th><th>Saldo Banco de Horas</th></tr></thead>
+        <tbody id="linhasTabela"></tbody>
+      </table>
+    </div>
+
+    <div class="secao-titulo secao-titulo-neg">Saldos Negativos</div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="icon" style="background:#fbdcd7;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div><div class="label">Colaboradores negativos</div><div class="value" id="kpiColaboradoresNeg">-</div></div>
+      </div>
+      <div class="kpi">
+        <div class="icon" style="background:#f6c8be;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#8b2e1f" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div><div class="label">Saldo total negativo</div><div class="value" id="kpiSaldoTotalNeg">-</div></div>
+      </div>
+      <div class="kpi">
+        <div class="icon" style="background:#f3d4d4;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#7a1f1f" stroke-width="2"><path d="M3 7l6 6 4-4 8 8"/><path d="M17 17h4v-4"/></svg>
+        </div>
+        <div><div class="label">Maior deficit</div><div class="value" id="kpiMaiorNeg">-</div></div>
+      </div>
+      <div class="kpi">
+        <div class="icon" style="background:#fbdcd7;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2"><path d="M3 21h18"/><path d="M6 21V8l6-4 6 4v13"/><path d="M10 21v-6h4v6"/></svg>
+        </div>
+        <div><div class="label">Setor</div><div class="value small" id="kpiSetorNeg">-</div></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Ranking de saldo negativo</h3>
+        <div id="barrasNeg"></div>
+      </div>
+      <div class="card">
+        <h3>Participacao no saldo negativo</h3>
+        <div class="donut-wrap">
+          <div class="donut" id="donutNeg"></div>
+          <div class="legenda-list" id="legendasNeg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Detalhamento dos saldos negativos</h3>
+      <table>
+        <thead><tr><th>Matricula</th><th>Colaborador</th><th>Setor</th><th>Saldo Banco de Horas</th></tr></thead>
+        <tbody id="linhasTabelaNeg"></tbody>
+      </table>
+    </div>
+
+    <div class="footer">
+      <div class="info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><circle cx="12" cy="16" r="0.5" fill="currentColor"/></svg>
+        <span id="rodapeInfo">-</span>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <details class="historico">
+    <summary>Historico de semanas salvas neste arquivo</summary>
+    <div id="historicoLista"></div>
+    <button class="link-limpar" id="btnLimpar" style="margin-top:10px;">Limpar historico salvo</button>
+  </details>
+
+</div>
+
+<script>
+const CORES = ['#f8b408', '#e8730a', '#6b21a8', '#111111', '#c9a227', '#4a4a4a', '#d97757', '#8c8c8c'];
+const CORES_NEG = ['#c0392b', '#8b2e1f', '#7a1f1f', '#a83232', '#e15b4a', '#5c1a1a', '#b04635', '#9c2c2c'];
+
+function parseHHMM(v) {
+  if (v === null || v === undefined) return 0;
+  const s = String(v).trim();
+  if (s === '' || s === '00:00') return 0;
+  const neg = s.startsWith('-');
+  const clean = neg ? s.slice(1) : s;
+  const partes = clean.split(':');
+  if (partes.length < 2) return 0;
+  const h = parseInt(partes[0], 10) || 0;
+  const m = parseInt(partes[1], 10) || 0;
+  const val = h + m / 60;
+  return neg ? -val : val;
+}
+
+function fmtH(v) {
+  const totalMin = Math.round(Math.abs(v) * 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  const sinal = v < 0 ? '-' : '';
+  return sinal + h + ':' + String(m).padStart(2, '0');
+}
+
+function tituloCaso(nome) {
+  if (!nome) return '';
+  return String(nome).toLowerCase().split(' ').map(p => p.length ? p[0].toUpperCase() + p.slice(1) : p).join(' ');
+}
+
+function formatarData(v) {
+  if (!v) return null;
+  const d = (v instanceof Date) ? v : new Date(v);
+  if (isNaN(d.getTime())) return null;
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+}
+
+function processarPlanilha(workbook) {
+  const nomeAba = workbook.SheetNames.find(n => n.toLowerCase().includes('contacorrente')) || workbook.SheetNames[0];
+  const ws = workbook.Sheets[nomeAba];
+  const linhas = XLSX.utils.sheet_to_json(ws, { defval: null });
+  if (!linhas.length) throw new Error('A planilha nao contem linhas de dados.');
+
+  const colunasNecessarias = ['Matricula', 'Nome', 'CentroDeCustos', 'SaldoATransportar'];
+  const faltando = colunasNecessarias.filter(c => !(c in linhas[0]));
+  if (faltando.length) throw new Error('Colunas nao encontradas no arquivo: ' + faltando.join(', ') + '. Confira se e o export correto.');
+
+  const grupos = {};
+  const ordem = [];
+  linhas.forEach(r => {
+    const mat = r['Matricula'];
+    if (mat === null || mat === undefined) return;
+    if (!grupos[mat]) { grupos[mat] = { nome: r['Nome'], setor: r['CentroDeCustos'], valores: [] }; ordem.push(mat); }
+    grupos[mat].valores.push(r['SaldoATransportar']);
+  });
+
+  const resultados = [];
+  const negativos = [];
+  ordem.forEach(mat => {
+    const g = grupos[mat];
+    let val = 0;
+    for (const ai of g.valores) {
+      const dec = parseHHMM(ai);
+      if (dec !== 0) { val = dec; break; }
+    }
+    if (val > 0) resultados.push({ matricula: mat, nome: tituloCaso(g.nome), setor: g.setor, saldo: val });
+    else if (val < 0) negativos.push({ matricula: mat, nome: tituloCaso(g.nome), setor: g.setor, saldo: val });
+  });
+  resultados.sort((a, b) => b.saldo - a.saldo);
+  negativos.sort((a, b) => a.saldo - b.saldo);
+
+  const primeira = linhas[0];
+  const periodoInicial = formatarData(primeira['PeriodoInicial']);
+  const periodoFinal = formatarData(primeira['PeriodoFinal']);
+  const periodoLabel = (periodoInicial && periodoFinal) ? (periodoInicial + ' a ' + periodoFinal) : 'Periodo nao identificado';
+  const periodoKey = (periodoInicial && periodoFinal) ? (periodoInicial + '_' + periodoFinal) : ('sem_periodo_' + Date.now());
+
+  return { resultados, negativos, periodoLabel, periodoKey };
+}
+
+let periodoAtualLabel = '';
+
+function preencherSecao(lista, cores, ids, isNegativo) {
+  const saldoTotal = lista.reduce((s, r) => s + r.saldo, 0);
+  const extremo = lista.length ? lista[0].saldo : 0;
+  const setores = [...new Set(lista.map(r => r.setor))];
+  const setorLabel = lista.length === 0 ? '-' : (setores.length === 1 ? setores[0] : 'Varios setores');
+
+  document.getElementById(ids.kpiCount).textContent = lista.length;
+  document.getElementById(ids.kpiTotal).textContent = fmtH(saldoTotal) + ' h';
+  document.getElementById(ids.kpiExtremo).textContent = fmtH(extremo) + ' h';
+  document.getElementById(ids.kpiSetor).textContent = setorLabel;
+
+  const barrasDiv = document.getElementById(ids.barras);
+  const legendasDiv = document.getElementById(ids.legendas);
+  const tabelaBody = document.getElementById(ids.tabela);
+  const donut = document.getElementById(ids.donut);
+  barrasDiv.innerHTML = '';
+  legendasDiv.innerHTML = '';
+  tabelaBody.innerHTML = '';
+
+  if (!lista.length) {
+    const rotulo = isNegativo ? 'negativo' : 'positivo';
+    barrasDiv.innerHTML = `<p class="vazio">Nenhum colaborador com saldo ${rotulo} neste periodo.</p>`;
+    legendasDiv.innerHTML = '<p class="vazio">Sem dados para exibir.</p>';
+    tabelaBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b6b6b;">Nenhum saldo ${rotulo} no periodo.</td></tr>`;
+    donut.style.background = '#f0f0f0';
+    return;
+  }
+
+  const maxAbs = Math.max(...lista.map(r => Math.abs(r.saldo))) || 1;
+  const totalAbs = lista.reduce((s, r) => s + Math.abs(r.saldo), 0);
+  let acumulado = 0;
+  const gradientParts = [];
+
+  lista.forEach((r, i) => {
+    const cor = cores[i % cores.length];
+    const larguraPct = Math.max(6, Math.round((Math.abs(r.saldo) / maxAbs) * 100));
+
+    const rowBar = document.createElement('div');
+    rowBar.className = 'barra-row';
+    rowBar.innerHTML = `<div class="barra-nome">${r.nome}</div>
+      <div class="barra-track"><div class="barra-fill" style="width:${larguraPct}%; background:${cor};"><span>${fmtH(r.saldo)} h</span></div></div>`;
+    barrasDiv.appendChild(rowBar);
+
+    const pct = totalAbs ? (Math.abs(r.saldo) / totalAbs) * 100 : 0;
+    const inicio = acumulado;
+    const fim = acumulado + pct;
+    gradientParts.push(`${cor} ${inicio}% ${fim}%`);
+    acumulado = fim;
+
+    const rowLeg = document.createElement('div');
+    rowLeg.className = 'legenda-row';
+    rowLeg.innerHTML = `<div class="legenda-dot" style="background:${cor};"></div>
+      <div class="legenda-txt"><strong>${r.nome}</strong><small>${fmtH(r.saldo)} h (${pct.toFixed(1)}%)</small></div>`;
+    legendasDiv.appendChild(rowLeg);
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.matricula}</td><td>${r.nome}</td><td>${r.setor || ''}</td><td class="saldo">${fmtH(r.saldo)} h</td>`;
+    tabelaBody.appendChild(tr);
+  });
+
+  donut.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+}
+
+function renderizar(dados) {
+  const { resultados, periodoLabel } = dados;
+  const negativos = dados.negativos || [];
+  document.getElementById('conteudo').style.display = 'block';
+  document.getElementById('btnBaixar').disabled = false;
+  document.getElementById('btnBaixarPDF').disabled = false;
+  periodoAtualLabel = periodoLabel;
+
+  preencherSecao(resultados, CORES, {
+    kpiCount: 'kpiColaboradores', kpiTotal: 'kpiSaldoTotal', kpiExtremo: 'kpiMaiorSaldo', kpiSetor: 'kpiSetor',
+    barras: 'barras', legendas: 'legendas', tabela: 'linhasTabela', donut: 'donut'
+  }, false);
+
+  preencherSecao(negativos, CORES_NEG, {
+    kpiCount: 'kpiColaboradoresNeg', kpiTotal: 'kpiSaldoTotalNeg', kpiExtremo: 'kpiMaiorNeg', kpiSetor: 'kpiSetorNeg',
+    barras: 'barrasNeg', legendas: 'legendasNeg', tabela: 'linhasTabelaNeg', donut: 'donutNeg'
+  }, true);
+
+  const agora = new Date();
+  const dataHora = String(agora.getDate()).padStart(2,'0') + '/' + String(agora.getMonth()+1).padStart(2,'0') + '/' + agora.getFullYear() + ' ' + String(agora.getHours()).padStart(2,'0') + ':' + String(agora.getMinutes()).padStart(2,'0');
+  document.getElementById('rodapeInfo').textContent = 'Dados processados em ' + dataHora + ' \u2022 Periodo de referencia: ' + periodoLabel;
+}
+
+// Armazenamento local do navegador (funciona em qualquer site, inclusive fora do Claude)
+const storageLocal = {
+  get(key) {
+    const v = localStorage.getItem(key);
+    return v === null ? null : { value: v };
+  },
+  set(key, value) {
+    localStorage.setItem(key, value);
+    return { value };
+  },
+  delete(key) {
+    localStorage.removeItem(key);
+  }
+};
+
+async function salvarSnapshot(dados) {
+  try {
+    const snapshot = {
+      periodoLabel: dados.periodoLabel,
+      resultados: dados.resultados,
+      negativos: dados.negativos || [],
+      salvoEm: new Date().toISOString()
+    };
+    storageLocal.set('snapshot:' + dados.periodoKey, JSON.stringify(snapshot));
+
+    let indice = [];
+    try {
+      const r = storageLocal.get('snapshot-index');
+      if (r && r.value) indice = JSON.parse(r.value);
+    } catch (e) { indice = []; }
+    if (!indice.includes(dados.periodoKey)) {
+      indice.push(dados.periodoKey);
+      storageLocal.set('snapshot-index', JSON.stringify(indice));
+    }
+    await carregarHistorico();
+  } catch (e) {
+    console.error('Erro ao salvar historico:', e);
+  }
+}
+
+async function carregarHistorico() {
+  const listaDiv = document.getElementById('historicoLista');
+  listaDiv.innerHTML = '';
+  try {
+    const r = storageLocal.get('snapshot-index');
+    if (!r || !r.value) { listaDiv.innerHTML = '<p class="vazio">Nenhuma semana salva ainda.</p>'; return; }
+    const indice = JSON.parse(r.value);
+    if (!indice.length) { listaDiv.innerHTML = '<p class="vazio">Nenhuma semana salva ainda.</p>'; return; }
+
+    const itens = [];
+    for (const chave of indice) {
+      try {
+        const snap = storageLocal.get('snapshot:' + chave);
+        if (snap && snap.value) {
+          const parsed = JSON.parse(snap.value);
+          const negs = parsed.negativos || [];
+          const total = parsed.resultados.reduce((s, x) => s + x.saldo, 0);
+          const totalNeg = negs.reduce((s, x) => s + x.saldo, 0);
+          itens.push({ periodoLabel: parsed.periodoLabel, total, qtd: parsed.resultados.length, totalNeg, qtdNeg: negs.length });
+        }
+      } catch (e) { /* ignora chave com problema */ }
+    }
+    itens.reverse().forEach(it => {
+      const div = document.createElement('div');
+      div.className = 'historico-item';
+      div.innerHTML = `<span>${it.periodoLabel}</span><span>${it.qtd} positivo(s) ${fmtH(it.total)}h &bull; ${it.qtdNeg} negativo(s) ${fmtH(it.totalNeg)}h</span>`;
+      listaDiv.appendChild(div);
+    });
+  } catch (e) {
+    listaDiv.innerHTML = '<p class="vazio">Nao foi possivel carregar o historico.</p>';
+  }
+}
+
+async function carregarUltimoSnapshot() {
+  try {
+    const r = storageLocal.get('snapshot-index');
+    if (!r || !r.value) return;
+    const indice = JSON.parse(r.value);
+    if (!indice.length) return;
+    const ultimaChave = indice[indice.length - 1];
+    const snap = storageLocal.get('snapshot:' + ultimaChave);
+    if (snap && snap.value) {
+      const parsed = JSON.parse(snap.value);
+      renderizar({ resultados: parsed.resultados, negativos: parsed.negativos || [], periodoLabel: parsed.periodoLabel });
+      document.getElementById('status').textContent = 'Exibindo ultimo painel salvo (' + parsed.periodoLabel + '). Envie uma nova planilha para atualizar.';
+      document.getElementById('status').className = 'status ok';
+    }
+  } catch (e) { /* sem historico ainda, tudo bem */ }
+}
+
+document.getElementById('btnProcessar').addEventListener('click', async () => {
+  const input = document.getElementById('fileInput');
+  const status = document.getElementById('status');
+  if (!input.files || !input.files[0]) {
+    status.textContent = 'Selecione um arquivo .xlsx antes de processar.';
+    status.className = 'status erro';
+    return;
+  }
+  status.textContent = 'Processando...';
+  status.className = 'status';
+  try {
+    const file = input.files[0];
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: 'array', cellDates: true });
+    const dados = processarPlanilha(workbook);
+    renderizar(dados);
+    await salvarSnapshot(dados);
+    status.textContent = 'Painel atualizado com sucesso (' + dados.periodoLabel + ') e semana salva no historico.';
+    status.className = 'status ok';
+  } catch (e) {
+    status.textContent = 'Erro ao processar o arquivo: ' + e.message;
+    status.className = 'status erro';
+  }
+});
+
+document.getElementById('btnLimpar').addEventListener('click', async () => {
+  if (!confirm('Tem certeza que deseja apagar todo o historico salvo neste arquivo?')) return;
+  try {
+    const r = storageLocal.get('snapshot-index');
+    if (r && r.value) {
+      const indice = JSON.parse(r.value);
+      for (const chave of indice) {
+        try { storageLocal.delete('snapshot:' + chave); } catch (e) {}
+      }
+    }
+    storageLocal.delete('snapshot-index');
+    document.getElementById('historicoLista').innerHTML = '<p class="vazio">Historico apagado.</p>';
+  } catch (e) {
+    alert('Nao foi possivel limpar o historico agora.');
+  }
+});
+
+document.getElementById('btnBaixar').addEventListener('click', async () => {
+  const btn = document.getElementById('btnBaixar');
+  const textoOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = 'Gerando imagem...';
+  try {
+    const area = document.getElementById('areaExportar');
+    const canvas = await html2canvas(area, { backgroundColor: '#f4f4f4', scale: 2, useCORS: true });
+    const link = document.createElement('a');
+    const sufixo = periodoAtualLabel ? periodoAtualLabel.replace(/\//g, '-').replace(/ /g, '') : 'semana';
+    link.download = 'painel_banco_de_horas_' + sufixo + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) {
+    alert('Nao foi possivel gerar a imagem agora: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = textoOriginal;
+  }
+});
+
+document.getElementById('btnBaixarPDF').addEventListener('click', async () => {
+  const btn = document.getElementById('btnBaixarPDF');
+  const textoOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = 'Gerando PDF...';
+  try {
+    const area = document.getElementById('areaExportar');
+    const canvas = await html2canvas(area, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const orientacao = canvas.width >= canvas.height ? 'landscape' : 'portrait';
+    const pdf = new jsPDF({ orientation: orientacao, unit: 'px', format: [canvas.width, canvas.height] });
+    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+    const sufixo = periodoAtualLabel ? periodoAtualLabel.replace(/\//g, '-').replace(/ /g, '') : 'semana';
+    pdf.save('painel_banco_de_horas_' + sufixo + '.pdf');
+  } catch (e) {
+    alert('Nao foi possivel gerar o PDF agora: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = textoOriginal;
+  }
+});
+
+carregarUltimoSnapshot();
+carregarHistorico();
+</script>
+</body>
+</html>

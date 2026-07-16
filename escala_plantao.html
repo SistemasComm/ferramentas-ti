@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Escala de Plantao - TI VMT</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --amarelo: #f8b408;
+    --preto: #111111;
+    --cinza-bg: #f4f4f4;
+    --cinza-borda: #e4e4e4;
+    --texto-secundario: #6b6b6b;
+    --vermelho: #c0392b;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Segoe UI', Arial, sans-serif; background:var(--cinza-bg); color:var(--preto); }
+  .wrap { max-width:1200px; margin:0 auto; padding:24px; }
+
+  h2.secao { font-size:15px; text-transform:uppercase; letter-spacing:0.5px; margin:28px 0 12px 0; color:var(--preto); border-bottom:2px solid var(--amarelo); padding-bottom:8px; }
+
+  .form-card { background:#fff; border:1px solid var(--cinza-borda); border-radius:12px; padding:20px 22px; margin-bottom:16px; }
+  .form-row { display:flex; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
+  .form-group { display:flex; flex-direction:column; gap:4px; flex:1; min-width:160px; }
+  .form-group label { font-size:11.5px; font-weight:600; color:var(--texto-secundario); text-transform:uppercase; letter-spacing:0.3px; }
+  .form-group input[type=text], .form-group input[type=date], .form-group select {
+    padding:9px 10px; border:1px solid var(--cinza-borda); border-radius:7px; font-size:13.5px; font-family:inherit; background:#fff;
+  }
+
+  .dia-bloco { border:1px solid var(--cinza-borda); border-radius:10px; padding:14px 16px; margin-bottom:14px; background:#fafafa; }
+  .dia-cabecalho { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .dia-cabecalho strong { font-size:13px; }
+  .turno-row { display:flex; gap:10px; align-items:flex-end; margin-bottom:8px; flex-wrap:wrap; background:#fff; padding:10px; border-radius:7px; border:1px solid var(--cinza-borda); }
+  .turno-row .form-group { min-width:150px; }
+
+  .btn { border:none; padding:9px 16px; border-radius:8px; font-weight:700; font-size:12.5px; cursor:pointer; }
+  .btn-amarelo { background:var(--amarelo); color:var(--preto); }
+  .btn-amarelo:hover { filter:brightness(0.95); }
+  .btn-outline { background:#fff; color:var(--preto); border:1.5px solid var(--cinza-borda); }
+  .btn-outline:hover { background:#f0f0f0; }
+  .btn-remover { background:none; border:none; color:var(--vermelho); cursor:pointer; font-size:12px; font-weight:600; padding:4px 8px; }
+  .btn-remover-turno { background:none; border:none; color:var(--vermelho); cursor:pointer; font-size:16px; line-height:1; padding:0 6px; }
+
+  .colaboradores-lista { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; margin-bottom:10px; }
+  .chip { background:#eee; border-radius:20px; padding:5px 12px; font-size:12px; display:flex; align-items:center; gap:6px; }
+  .chip button { background:none; border:none; color:var(--vermelho); cursor:pointer; font-weight:700; padding:0; }
+
+  .acoes { display:flex; justify-content:flex-end; gap:10px; margin:20px 0; }
+  .btn-baixar { background:var(--preto); color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .btn-baixar:hover:not(:disabled) { filter:brightness(1.2); }
+  .btn-baixar:disabled { opacity:0.4; cursor:not-allowed; }
+  .btn-baixar svg { width:16px; height:16px; }
+  .btn-baixar.secundario { background:#fff; color:var(--preto); border:2px solid var(--preto); }
+  .btn-baixar.secundario:hover:not(:disabled) { background:#f4f4f4; }
+
+  #areaExportar { background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--cinza-borda); }
+  .header { background:var(--preto); padding:24px 32px; display:flex; align-items:center; gap:20px; position:relative; overflow:hidden; }
+  .header .logo { height:30px; }
+  .header .deco { position:absolute; right:-30px; top:-40px; width:120px; height:120px; border-radius:50%; background:var(--amarelo); opacity:0.9; }
+
+  .corpo-escala { padding:28px 32px 32px; }
+  .titulo-escala { font-size:24px; font-weight:800; letter-spacing:0.5px; margin:0 0 14px 0; color:var(--preto); }
+  .aviso { color:var(--vermelho); font-weight:800; font-size:14px; text-transform:uppercase; margin-bottom:6px; }
+  .intro { font-size:14.5px; color:#333; margin-bottom:22px; }
+  .intro .destaque { font-weight:700; color:var(--preto); background:linear-gradient(transparent 60%, var(--amarelo) 60%); padding:0 2px; }
+
+  .dia-preview { margin-bottom:20px; }
+  .dia-titulo { display:flex; align-items:center; gap:8px; font-weight:700; font-size:15.5px; margin-bottom:10px; color:var(--preto); }
+  .dia-titulo svg { width:18px; height:18px; flex-shrink:0; }
+  .dia-obs { font-weight:400; color:var(--texto-secundario); font-size:13.5px; }
+  .pessoa-item { margin-left:26px; margin-bottom:10px; }
+  .pessoa-nome { font-weight:700; font-size:14px; color:var(--preto); }
+  .pessoa-horario { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--texto-secundario); font-style:italic; margin-top:2px; }
+  .pessoa-horario svg { width:13px; height:13px; flex-shrink:0; }
+
+  .rodape-escala { border-top:1px solid var(--cinza-borda); padding-top:14px; margin-top:6px; font-size:11.5px; color:var(--texto-secundario); }
+
+  .vazio-preview { color:var(--texto-secundario); font-size:13.5px; text-align:center; padding:30px 0; }
+
+  @media (max-width:700px) {
+    .form-row { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 style="font-size:20px; margin-bottom:4px;">Gerador de Escala de Plantao &bull; TI VMT</h1>
+  <p style="color:var(--texto-secundario); font-size:13px; margin-top:0;">Monte a escala da semana e baixe como imagem ou PDF no layout da Comm.</p>
+
+  <h2 class="secao">Dados da escala</h2>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Titulo da escala</label>
+        <input type="text" id="campoTitulo" value="ESCALA FINAL DE SEMANA">
+      </div>
+      <div class="form-group">
+        <label>Aviso em destaque</label>
+        <input type="text" id="campoAviso" value="IMPORTANTE!">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Saudacao</label>
+        <input type="text" id="campoSaudacao" value="Boa tarde">
+      </div>
+      <div class="form-group">
+        <label>Setor / equipe</label>
+        <input type="text" id="campoSetor" value="Tecnologia">
+      </div>
+      <div class="form-group" style="flex:2;">
+        <label>Texto de introducao (apos o setor)</label>
+        <input type="text" id="campoIntro" value=", segue a escala:">
+      </div>
+    </div>
+  </div>
+
+  <h2 class="secao">Colaboradores cadastrados</h2>
+  <div class="form-card">
+    <div class="form-row">
+      <div class="form-group" style="flex:3;">
+        <label>Adicionar colaborador</label>
+        <input type="text" id="campoNovoColaborador" placeholder="Digite o nome e aperte Enter">
+      </div>
+      <div class="form-group" style="flex:0; align-self:flex-end;">
+        <button class="btn btn-amarelo" id="btnAddColaborador">Adicionar</button>
+      </div>
+    </div>
+    <div class="colaboradores-lista" id="listaColaboradores"></div>
+  </div>
+
+  <h2 class="secao">Dias da escala</h2>
+  <div id="diasContainer"></div>
+  <button class="btn btn-outline" id="btnAddDia">+ Adicionar dia</button>
+
+  <div class="acoes">
+    <button class="btn-baixar secundario" id="btnBaixarPDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      Baixar PDF
+    </button>
+    <button class="btn-baixar" id="btnBaixarImagem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      Baixar imagem
+    </button>
+  </div>
+
+  <h2 class="secao">Pre-visualizacao</h2>
+  <div id="areaExportar">
+    <div class="header">
+      <img class="logo" src="data:image/png;base64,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" alt="comm">
+      <div class="deco"></div>
+    </div>
+    <div class="corpo-escala" id="corpoEscala">
+      <p class="vazio-preview">Preencha os dados acima para ver a previa da escala aqui.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ICON_CALENDARIO = '<svg viewBox="0 0 24 24" fill="none" stroke="#f8b408" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const ICON_RELOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="#6b6b6b" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';
+
+const HORARIOS_PADRAO = ['9:00 as 18:00', '11:00 as 20:00', '13:30 as 22:30', '12:00 as 21:00', 'Outro (digitar)'];
+
+const COLABORADORES_PADRAO = [
+  'Moacir Aparecido da Rocha Prado','Julio dos Reis Souza','Bruno de Oliveira Manco',
+  'Orli Marcos Munari Junior','Ulisses Pardim da Silva','Higor Cardoso da Silva',
+  'Diego Vieira de Moraes','Vinicius Goncalves da Silva','Regis Silva Soares',
+  'Renan da Silva Freitas','Italo Matheus Araujo Teixeira','Eduardo de Lima Paranhos',
+  'Vinicius Torres Lopes Santana','Jaime Nogueira Neto','Luca Monteiro',
+  'Lukas Gabriel Herrero','Leonardo Martins Germano'
+];
+
+let colaboradores = [];
+let dias = [];
+let contadorId = 0;
+
+function novoId() { return 'id' + (contadorId++); }
+
+function carregarEstado() {
+  try {
+    const c = localStorage.getItem('escala-colaboradores');
+    colaboradores = c ? JSON.parse(c) : [...COLABORADORES_PADRAO];
+  } catch (e) { colaboradores = [...COLABORADORES_PADRAO]; }
+  colaboradores.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+function salvarColaboradores() {
+  try { localStorage.setItem('escala-colaboradores', JSON.stringify(colaboradores)); } catch (e) {}
+}
+
+function renderColaboradores() {
+  const div = document.getElementById('listaColaboradores');
+  div.innerHTML = '';
+  colaboradores.forEach((nome, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.innerHTML = `<span>${nome}</span><button data-i="${i}" title="Remover">&times;</button>`;
+    chip.querySelector('button').addEventListener('click', () => {
+      colaboradores.splice(i, 1);
+      salvarColaboradores();
+      renderColaboradores();
+      renderDias();
+    });
+    div.appendChild(chip);
+  });
+}
+
+document.getElementById('btnAddColaborador').addEventListener('click', adicionarColaborador);
+document.getElementById('campoNovoColaborador').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); adicionarColaborador(); }
+});
+function adicionarColaborador() {
+  const campo = document.getElementById('campoNovoColaborador');
+  const nome = campo.value.trim();
+  if (!nome) return;
+  if (!colaboradores.includes(nome)) {
+    colaboradores.push(nome);
+    colaboradores.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    salvarColaboradores();
+    renderColaboradores();
+    renderDias();
+  }
+  campo.value = '';
+}
+
+function addDia() {
+  dias.push({ id: novoId(), data: '', observacao: '', turnos: [{ id: novoId(), pessoa: '', horario: HORARIOS_PADRAO[0], horarioCustom: '' }] });
+  renderDias();
+  atualizarPreview();
+}
+
+function removerDia(diaId) {
+  dias = dias.filter(d => d.id !== diaId);
+  renderDias();
+  atualizarPreview();
+}
+
+function addTurno(diaId) {
+  const dia = dias.find(d => d.id === diaId);
+  dia.turnos.push({ id: novoId(), pessoa: '', horario: HORARIOS_PADRAO[0], horarioCustom: '' });
+  renderDias();
+  atualizarPreview();
+}
+
+function removerTurno(diaId, turnoId) {
+  const dia = dias.find(d => d.id === diaId);
+  dia.turnos = dia.turnos.filter(t => t.id !== turnoId);
+  renderDias();
+  atualizarPreview();
+}
+
+function renderDias() {
+  const container = document.getElementById('diasContainer');
+  container.innerHTML = '';
+  if (!dias.length) {
+    container.innerHTML = '<p style="color:var(--texto-secundario); font-size:13px;">Nenhum dia adicionado ainda. Clique em "+ Adicionar dia".</p>';
+    return;
+  }
+  dias.forEach(dia => {
+    const bloco = document.createElement('div');
+    bloco.className = 'dia-bloco';
+
+    const cab = document.createElement('div');
+    cab.className = 'dia-cabecalho';
+    cab.innerHTML = `<strong>Dia</strong>`;
+    const btnRem = document.createElement('button');
+    btnRem.className = 'btn-remover';
+    btnRem.textContent = 'Remover dia';
+    btnRem.addEventListener('click', () => removerDia(dia.id));
+    cab.appendChild(btnRem);
+    bloco.appendChild(cab);
+
+    const linhaData = document.createElement('div');
+    linhaData.className = 'form-row';
+    linhaData.innerHTML = `
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" data-campo="data" value="${dia.data}">
+      </div>
+      <div class="form-group" style="flex:2;">
+        <label>Observacao do dia (opcional)</label>
+        <input type="text" data-campo="observacao" placeholder="Ex: Em busca do HEXA" value="${dia.observacao}">
+      </div>
+    `;
+    linhaData.querySelector('[data-campo="data"]').addEventListener('input', (e) => { dia.data = e.target.value; atualizarPreview(); });
+    linhaData.querySelector('[data-campo="observacao"]').addEventListener('input', (e) => { dia.observacao = e.target.value; atualizarPreview(); });
+    bloco.appendChild(linhaData);
+
+    dia.turnos.forEach(turno => {
+      const linha = document.createElement('div');
+      linha.className = 'turno-row';
+
+      const gPessoa = document.createElement('div');
+      gPessoa.className = 'form-group';
+      const opcoesPessoa = colaboradores.map(n => `<option value="${n}" ${turno.pessoa === n ? 'selected' : ''}>${n}</option>`).join('');
+      gPessoa.innerHTML = `<label>Colaborador</label><select data-campo="pessoa"><option value="">Selecione...</option>${opcoesPessoa}</select>`;
+      gPessoa.querySelector('select').addEventListener('change', (e) => { turno.pessoa = e.target.value; atualizarPreview(); });
+      linha.appendChild(gPessoa);
+
+      const gHorario = document.createElement('div');
+      gHorario.className = 'form-group';
+      const opcoesHorario = HORARIOS_PADRAO.map(h => `<option value="${h}" ${turno.horario === h ? 'selected' : ''}>${h.replace('as','\u00e0s')}</option>`).join('');
+      gHorario.innerHTML = `<label>Horario</label><select data-campo="horario">${opcoesHorario}</select>`;
+      gHorario.querySelector('select').addEventListener('change', (e) => { turno.horario = e.target.value; renderDias(); atualizarPreview(); });
+      linha.appendChild(gHorario);
+
+      if (turno.horario === 'Outro (digitar)') {
+        const gCustom = document.createElement('div');
+        gCustom.className = 'form-group';
+        gCustom.innerHTML = `<label>Horario personalizado</label><input type="text" data-campo="horarioCustom" placeholder="ex: 8:00 as 17:00" value="${turno.horarioCustom}">`;
+        gCustom.querySelector('input').addEventListener('input', (e) => { turno.horarioCustom = e.target.value; atualizarPreview(); });
+        linha.appendChild(gCustom);
+      }
+
+      const btnRemTurno = document.createElement('button');
+      btnRemTurno.className = 'btn-remover-turno';
+      btnRemTurno.innerHTML = '&times;';
+      btnRemTurno.title = 'Remover pessoa deste dia';
+      btnRemTurno.addEventListener('click', () => removerTurno(dia.id, turno.id));
+      linha.appendChild(btnRemTurno);
+
+      bloco.appendChild(linha);
+    });
+
+    const btnAddTurno = document.createElement('button');
+    btnAddTurno.className = 'btn btn-outline';
+    btnAddTurno.style.marginTop = '4px';
+    btnAddTurno.textContent = '+ Adicionar pessoa neste dia';
+    btnAddTurno.addEventListener('click', () => addTurno(dia.id));
+    bloco.appendChild(btnAddTurno);
+
+    container.appendChild(bloco);
+  });
+}
+
+function formatarDiaSemana(dataStr) {
+  if (!dataStr) return { diaSemana: '', dataFormatada: '' };
+  const [ano, mes, dia] = dataStr.split('-').map(Number);
+  const d = new Date(ano, mes - 1, dia);
+  const diaSemana = d.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const diaSemanaCap = diaSemana.charAt(0).toUpperCase() + diaSemana.slice(1);
+  const dataFormatada = String(dia).padStart(2, '0') + '/' + String(mes).padStart(2, '0');
+  return { diaSemana: diaSemanaCap, dataFormatada };
+}
+
+function atualizarPreview() {
+  const corpo = document.getElementById('corpoEscala');
+  const titulo = document.getElementById('campoTitulo').value.trim();
+  const aviso = document.getElementById('campoAviso').value.trim();
+  const saudacao = document.getElementById('campoSaudacao').value.trim();
+  const setor = document.getElementById('campoSetor').value.trim();
+  const introTexto = document.getElementById('campoIntro').value;
+
+  const diasComConteudo = dias.filter(d => d.data && d.turnos.some(t => t.pessoa));
+
+  if (!titulo && !diasComConteudo.length) {
+    corpo.innerHTML = '<p class="vazio-preview">Preencha os dados acima para ver a previa da escala aqui.</p>';
+    document.getElementById('btnBaixarImagem').disabled = false;
+    return;
+  }
+
+  let html = '';
+  if (titulo) html += `<div class="titulo-escala">${titulo}</div>`;
+  if (aviso) html += `<div class="aviso">${aviso}</div>`;
+  if (saudacao || setor || introTexto) {
+    html += `<div class="intro">${saudacao} <span class="destaque">${setor}</span>${introTexto}</div>`;
+  }
+
+  const diasOrdenados = [...diasComConteudo].sort((a, b) => a.data.localeCompare(b.data));
+
+  diasOrdenados.forEach(dia => {
+    const { diaSemana, dataFormatada } = formatarDiaSemana(dia.data);
+    html += `<div class="dia-preview">
+      <div class="dia-titulo">${ICON_CALENDARIO} ${diaSemana} - ${dataFormatada}${dia.observacao ? ' <span class="dia-obs">- ' + dia.observacao + '</span>' : ''}</div>`;
+    dia.turnos.filter(t => t.pessoa).forEach(t => {
+      const horarioFinal = (t.horario === 'Outro (digitar)' ? t.horarioCustom : t.horario).replace('as', '\u00e0s');
+      html += `<div class="pessoa-item">
+        <div class="pessoa-nome">${t.pessoa}</div>
+        <div class="pessoa-horario">${ICON_RELOGIO} Horario: ${horarioFinal}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  const agora = new Date();
+  const dataAtualizacao = String(agora.getDate()).padStart(2,'0') + '/' + String(agora.getMonth()+1).padStart(2,'0') + '/' + agora.getFullYear();
+  html += `<div class="rodape-escala">Escala gerada em ${dataAtualizacao} &bull; TI VMT Telecomunicacoes</div>`;
+
+  corpo.innerHTML = html;
+  document.getElementById('btnBaixarImagem').disabled = diasComConteudo.length === 0;
+  document.getElementById('btnBaixarPDF').disabled = diasComConteudo.length === 0;
+}
+
+document.getElementById('btnAddDia').addEventListener('click', addDia);
+['campoTitulo','campoAviso','campoSaudacao','campoSetor','campoIntro'].forEach(id => {
+  document.getElementById(id).addEventListener('input', atualizarPreview);
+});
+
+async function exportarComo(tipo) {
+  const idBtn = tipo === 'pdf' ? 'btnBaixarPDF' : 'btnBaixarImagem';
+  const btn = document.getElementById(idBtn);
+  const textoOriginal = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = tipo === 'pdf' ? 'Gerando PDF...' : 'Gerando imagem...';
+  try {
+    const area = document.getElementById('areaExportar');
+    const canvas = await html2canvas(area, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
+    const tituloArquivo = (document.getElementById('campoTitulo').value || 'escala').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    if (tipo === 'pdf') {
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const orientacao = canvas.width >= canvas.height ? 'landscape' : 'portrait';
+      const pdf = new jsPDF({ orientation: orientacao, unit: 'px', format: [canvas.width, canvas.height] });
+      pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+      pdf.save(tituloArquivo + '.pdf');
+    } else {
+      const link = document.createElement('a');
+      link.download = tituloArquivo + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  } catch (e) {
+    alert('Nao foi possivel gerar o arquivo agora: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = textoOriginal;
+  }
+}
+
+document.getElementById('btnBaixarImagem').addEventListener('click', () => exportarComo('imagem'));
+document.getElementById('btnBaixarPDF').addEventListener('click', () => exportarComo('pdf'));
+
+carregarEstado();
+renderColaboradores();
+addDia();
+</script>
+</body>
+</html>
