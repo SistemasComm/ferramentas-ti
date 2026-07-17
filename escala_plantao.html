@@ -125,7 +125,7 @@
 
   <h2 class="secao">Colaboradores cadastrados</h2>
   <div class="form-card">
-    <div class="form-row">
+    <div class="form-row" id="linhaAddColaborador">
       <div class="form-group" style="flex:3;">
         <label>Adicionar colaborador</label>
         <input type="text" id="campoNovoColaborador" placeholder="Digite o nome e aperte Enter">
@@ -134,6 +134,7 @@
         <button class="btn btn-amarelo" id="btnAddColaborador">Adicionar</button>
       </div>
     </div>
+    <p id="avisoSomenteLeitura" style="display:none; color:var(--texto-secundario); font-size:12.5px; margin:0 0 10px 0;">Apenas administradores podem adicionar ou remover colaboradores desta lista.</p>
     <div class="colaboradores-lista" id="listaColaboradores"></div>
   </div>
 
@@ -184,6 +185,8 @@ const SUPABASE_URL = 'https://hygqwiwnvbcgvjnltozk.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Qa0yFsvp3ByFfrwpAJ7T1w_Uf_8jQzu';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+let souAdmin = false;
+
 async function protegerPagina() {
   const { data: { session } } = await supabaseClient.auth.getSession();
   if (!session) {
@@ -191,7 +194,20 @@ async function protegerPagina() {
     return false;
   }
   document.getElementById('authOverlay').style.display = 'none';
+
+  try {
+    const { data } = await supabaseClient.from('app_admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+    souAdmin = !!data;
+  } catch (e) {
+    souAdmin = false;
+  }
+
   return true;
+}
+
+function aplicarPermissoesUI() {
+  document.getElementById('linhaAddColaborador').style.display = souAdmin ? 'flex' : 'none';
+  document.getElementById('avisoSomenteLeitura').style.display = souAdmin ? 'none' : 'block';
 }
 
 document.getElementById('btnSairTopo').addEventListener('click', async () => {
@@ -238,18 +254,21 @@ function renderColaboradores() {
   colaboradores.forEach((nome, i) => {
     const chip = document.createElement('div');
     chip.className = 'chip';
-    chip.innerHTML = `<span>${nome}</span><button data-i="${i}" title="Remover">&times;</button>`;
-    chip.querySelector('button').addEventListener('click', async () => {
-      try {
-        const { error } = await supabaseClient.from('escala_colaboradores').delete().eq('nome', nome);
-        if (error) throw error;
-        colaboradores.splice(i, 1);
-        renderColaboradores();
-        renderDias();
-      } catch (e) {
-        alert('Nao foi possivel remover agora. Tente novamente.');
-      }
-    });
+    const botaoRemover = souAdmin ? `<button data-i="${i}" title="Remover">&times;</button>` : '';
+    chip.innerHTML = `<span>${nome}</span>${botaoRemover}`;
+    if (souAdmin) {
+      chip.querySelector('button').addEventListener('click', async () => {
+        try {
+          const { error } = await supabaseClient.from('escala_colaboradores').delete().eq('nome', nome);
+          if (error) throw error;
+          colaboradores.splice(i, 1);
+          renderColaboradores();
+          renderDias();
+        } catch (e) {
+          alert('Nao foi possivel remover agora. Tente novamente.');
+        }
+      });
+    }
     div.appendChild(chip);
   });
 }
@@ -520,6 +539,7 @@ document.getElementById('btnBaixarPDF').addEventListener('click', () => exportar
 (async () => {
   const autenticado = await protegerPagina();
   if (!autenticado) return;
+  aplicarPermissoesUI();
   await carregarEstado();
   renderColaboradores();
   renderHorarios();
