@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Lojas • comm</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --black:#171717;
+    --gold:#e3a935;
+    --gold-dark:#c78f22;
+    --gold-bg:#fbecd0;
+    --pink:#e0645c;
+    --pink-bg:#fbdfe0;
+    --purple:#8b5fbf;
+    --purple-bg:#ece3f7;
+    --blue:#4c8bf5;
+    --blue-bg:#e1eafd;
+    --green:#2e9e5b;
+    --green-bg:#dcf3e6;
+    --bg:#f2f2f4;
+    --card:#ffffff;
+    --text:#1a1a1a;
+    --muted:#6b7280;
+    --border:#e6e6e9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 24px 60px;}
+
+  header.top{
+    position:relative;
+    background:var(--black);
+    border-radius:20px;
+    padding:26px 32px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+    overflow:hidden;
+    margin-bottom:26px;
+  }
+  header.top::after{
+    content:"";
+    position:absolute;
+    top:-40px; right:-30px;
+    width:150px; height:150px;
+    border-radius:50%;
+    background:var(--gold);
+    opacity:.95;
+  }
+  .logo{
+    display:flex; align-items:baseline; gap:2px; font-weight:800; font-size:26px;
+    color:#fff; letter-spacing:-0.5px; z-index:1;
+  }
+  .logo .dot{color:var(--gold);font-size:14px;position:relative;top:-10px;margin-right:1px;}
+  .divider{width:1px;height:40px;background:rgba(255,255,255,.25);z-index:1;}
+  .title-block{z-index:1;}
+  .title-block h1{margin:0; color:#fff; font-size:20px; font-weight:800; letter-spacing:.3px;}
+  .title-block p{margin:4px 0 0; color:rgba(255,255,255,.65); font-size:13px;}
+
+  .section-title{
+    font-size:13px; font-weight:800; letter-spacing:.6px; text-transform:uppercase;
+    margin:30px 0 12px; padding-bottom:10px; border-bottom:2px solid var(--gold);
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .section-title span.count{font-weight:600; text-transform:none; letter-spacing:0; color:var(--muted); font-size:12.5px;}
+
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  @media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:520px){.stats{grid-template-columns:1fr;}}
+  .stat-card{
+    background:var(--card); border-radius:var(--radius); padding:18px;
+    display:flex; align-items:center; gap:14px; border:1px solid var(--border);
+  }
+  .stat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .stat-icon svg{width:20px;height:20px;}
+  .stat-icon.gold{background:var(--gold-bg);color:var(--gold-dark);}
+  .stat-icon.pink{background:var(--pink-bg);color:var(--pink);}
+  .stat-icon.purple{background:var(--purple-bg);color:var(--purple);}
+  .stat-icon.blue{background:var(--blue-bg);color:var(--blue);}
+  .stat-label{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  .stat-value{font-size:19px;font-weight:800;color:var(--text);}
+
+  .filter-card{
+    background:var(--card); border-radius:var(--radius); border:1px solid var(--border);
+    padding:20px; margin-top:16px;
+  }
+  .search-box{position:relative;}
+  .search-box input{
+    width:100%; padding:13px 16px 13px 42px; border-radius:11px; border:1.5px solid var(--border);
+    font-size:14.5px; font-family:inherit; outline:none; transition:border-color .15s; background:#fafafb;
+  }
+  .search-box input:focus{border-color:var(--gold);background:#fff;}
+  .search-box svg{position:absolute; left:14px; top:50%; transform:translateY(-50%); width:18px;height:18px; color:var(--muted);}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;}
+  .chip{
+    border:1.5px solid var(--border); background:#fff; border-radius:20px; padding:8px 16px;
+    font-family:inherit; font-weight:700; font-size:12.5px; cursor:pointer; color:var(--text);
+  }
+  .chip:hover{border-color:var(--gold);}
+  .chip.active{background:var(--black); color:#fff; border-color:var(--black);}
+
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:18px;}
+  @media(max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .unit-card{background:var(--card); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden;}
+  .unit-head{padding:18px 20px 14px; border-bottom:1px solid var(--border);}
+  .unit-head-top{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+  .unit-name{font-size:16.5px; font-weight:800; margin:0;}
+  .unit-sub{font-size:12.5px; color:var(--muted); margin-top:2px;}
+  .badges{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;}
+  .badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:10.5px; font-weight:800; letter-spacing:.3px; text-transform:uppercase;}
+  .badge.status-ativo{background:var(--green-bg); color:var(--green);}
+  .badge.op-mundivox{background:var(--blue-bg); color:var(--blue);}
+  .badge.op-vero{background:var(--pink-bg); color:var(--pink);}
+  .badge.op-neon{background:var(--purple-bg); color:var(--purple);}
+  .badge.op-vooa{background:var(--gold-bg); color:var(--gold-dark);}
+  .badge.link-type{background:#f0f0f2; color:var(--text);}
+
+  .contact-strip{
+    margin:14px 20px 0; padding:14px 16px; border-radius:11px; background:#faf6ec;
+    border:1px solid var(--gold-bg); display:flex; align-items:center; gap:12px;
+  }
+  .contact-strip svg{width:20px;height:20px;color:var(--gold-dark); flex-shrink:0;}
+  .contact-strip .k{font-size:10.5px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; color:var(--gold-dark);}
+  .contact-strip .v{font-size:14.5px; font-weight:700; color:var(--text); word-break:break-word;}
+
+  .unit-body{padding:16px 20px 6px;}
+  .detail-row{display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px dashed var(--border); font-size:13px;}
+  .detail-row:last-child{border-bottom:none;}
+  .detail-row .k{color:var(--muted); font-weight:600; flex-shrink:0;}
+  .detail-row .v{text-align:right; font-weight:700;}
+  .detail-row .v.mono{font-family:'SF Mono',Consolas,monospace; font-size:12.5px;}
+  .warn-note{
+    margin:10px 20px 0; padding:10px 12px; border-radius:9px; background:var(--pink-bg); color:#a33e38;
+    font-size:12px; font-weight:600; display:flex; gap:8px; align-items:flex-start;
+  }
+  .warn-note svg{width:15px;height:15px; flex-shrink:0; margin-top:1px;}
+
+  .more-toggle{
+    display:block; width:100%; text-align:left; background:none; border:none; padding:12px 20px;
+    font-family:inherit; font-size:12.5px; font-weight:700; color:var(--muted); cursor:pointer;
+    border-top:1px solid var(--border); margin-top:10px;
+  }
+  .more-toggle:hover{color:var(--text);}
+  .more-content{display:none; padding:0 20px 4px;}
+  .more-content.show{display:block;}
+
+  .unit-footer{padding:14px 20px 18px; display:flex; gap:10px;}
+  .btn{
+    border:none; border-radius:11px; padding:11px 16px; font-family:inherit; font-weight:700; font-size:13px;
+    cursor:pointer; transition:opacity .15s; display:inline-flex; align-items:center; gap:8px; flex:1; justify-content:center;
+  }
+  .btn svg{width:15px;height:15px;}
+  .btn-gold{background:var(--gold); color:var(--black);}
+  .btn-gold:hover{opacity:.88;}
+  .btn-gold.copied{background:var(--green); color:#fff;}
+
+  .empty-state{padding:60px 20px; text-align:center; color:var(--muted); grid-column:1/-1;}
+  .empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.4;}
+  .footer-note{margin-top:24px; font-size:11.5px; color:var(--muted); text-align:center;}
+</style>
+</head>
+<body>
+<div id="authOverlay" style="position:fixed; inset:0; background:#fff; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:'Inter','Helvetica Neue',Arial,sans-serif; color:#6b7280; font-size:14px;">Verificando acesso...</div>
+<div class="wrap">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <a href="index.html" style="font-size:12.5px; color:#6b7280; text-decoration:none;">&larr; Ferramentas</a>
+    <button id="btnSairTopo" style="background:none; border:1.5px solid #e6e6e9; color:#1a1a1a; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer;">Sair</button>
+  </div>
+
+  <header class="top">
+    <div class="logo"><span class="dot">°</span>comm</div>
+    <div class="divider"></div>
+    <div class="title-block">
+      <h1>MAPA DE LOJAS • GRUPO COMM</h1>
+      <p>Unidades, lojas e administrativos de todas as empresas do grupo</p>
+    </div>
+  </header>
+
+  <div class="section-title">VISÃO GERAL <span class="count" id="overview-count"></span></div>
+  <div class="stats" id="stats"></div>
+
+  <div class="section-title" style="margin-top:30px;">BUSCAR UNIDADE</div>
+  <div class="filter-card">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar por nome da unidade, cidade, endereço, CNPJ ou centro de custo…">
+    </div>
+    <div class="chips" id="opChips"></div>
+  </div>
+
+  <div class="section-title" style="margin-top:30px;">
+    UNIDADES <span class="count" id="results-count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <p class="footer-note">Dados extraídos do mapa de lojas do Grupo Comm • uso interno</p>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://hygqwiwnvbcgvjnltozk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Qa0yFsvp3ByFfrwpAJ7T1w_Uf_8jQzu';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function protegerPagina() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    window.location.href = 'index.html';
+    return false;
+  }
+  document.getElementById('authOverlay').style.display = 'none';
+  return true;
+}
+
+document.getElementById('btnSairTopo').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  window.location.href = 'index.html';
+});
+
+let UNITS = [];
+
+function mapearLinha(r) {
+  return {
+    grupo: r.grupo, empresa: r.empresa, idReferencia: r.id_referencia, centroCusto: r.centro_custo,
+    filial: r.filial, loja: r.loja, endereco: r.endereco, cep: r.cep, cidade: r.cidade, uf: r.uf,
+    cnpj: r.cnpj, ie: r.ie, telefone: r.telefone, coordenacao: r.coordenacao, supervisor: r.supervisor,
+    monitoramentoLinks: r.monitoramento_links, observacao: r.observacao
+  };
+}
+
+async function carregarUnidades() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '<div class="empty-state">Carregando unidades...</div>';
+  const { data, error } = await supabaseClient.from('mapa_lojas').select('*').order('grupo', { ascending: true }).order('loja', { ascending: true });
+  if (error) {
+    grid.innerHTML = '<div class="empty-state">Nao foi possivel carregar os dados agora. Tente atualizar a pagina.</div>';
+    console.error(error);
+    return false;
+  }
+  UNITS = data.map(mapearLinha);
+  return true;
+}
+
+function normalize(s){ return (s||"").toString().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+
+const CORES_GRUPO = [
+  {bg:'#fbecd0', fg:'#c78f22'}, {bg:'#fbdfe0', fg:'#e0645c'}, {bg:'#ece3f7', fg:'#8b5fbf'},
+  {bg:'#e1eafd', fg:'#4c8bf5'}, {bg:'#dcf3e6', fg:'#2e9e5b'}, {bg:'#fde3c8', fg:'#c76b22'},
+  {bg:'#dbf3f3', fg:'#1f9797'}, {bg:'#f5e3ec', fg:'#a3406b'}, {bg:'#e8eaf0', fg:'#4a5568'}
+];
+function corGrupo(grupo){
+  const grupos = [...new Set(UNITS.map(u=>u.grupo))];
+  const idx = grupos.indexOf(grupo);
+  const c = CORES_GRUPO[idx % CORES_GRUPO.length];
+  return `background:${c.bg}; color:${c.fg};`;
+}
+
+let activeGrupo = "todas";
+
+function renderStats(){
+  const total = UNITS.length;
+  const cidades = [...new Set(UNITS.map(u=>u.cidade).filter(Boolean))];
+  const grupos = [...new Set(UNITS.map(u=>u.grupo))];
+  const ufs = [...new Set(UNITS.map(u=>u.uf).filter(Boolean))];
+
+  document.getElementById("stats").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg></div>
+      <div><div class="stat-label">Unidades cadastradas</div><div class="stat-value">${total}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div><div class="stat-label">Cidades cobertas</div><div class="stat-value">${cidades.length}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div><div class="stat-label">Empresas / grupos</div><div class="stat-value">${grupos.length}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div><div class="stat-label">Estados (UF)</div><div class="stat-value">${ufs.length}</div></div>
+    </div>
+  `;
+  document.getElementById("overview-count").textContent = `${grupos.length} grupos • ${ufs.join(", ")}`;
+}
+
+function renderChips(){
+  const grupos = ["todas", ...new Set(UNITS.map(u=>u.grupo))];
+  document.getElementById("opChips").innerHTML = grupos.map(g=>{
+    const label = g === "todas" ? "Todas as empresas" : g;
+    return `<button class="chip ${g===activeGrupo?'active':''}" data-grupo="${escapeHtml(g)}">${escapeHtml(label)}</button>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(btn=>{
+    btn.addEventListener("click", ()=>{ activeGrupo = btn.dataset.grupo; renderChips(); renderGrid(); });
+  });
+}
+
+function buildCopyText(u){
+  let lines = [
+    `Unidade: ${u.loja || u.filial} (CC ${u.centroCusto || '-'}) — ${u.grupo}`,
+    `Empresa: ${u.empresa}${u.cnpj ? ' — CNPJ ' + u.cnpj : ''}`,
+    `Endereço: ${u.endereco} — CEP ${u.cep} — ${u.cidade}/${u.uf}`,
+  ];
+  if(u.ie) lines.push(`Inscrição Estadual: ${u.ie}`);
+  if(u.idReferencia) lines.push(`ID / referência: ${u.idReferencia}`);
+  if(u.coordenacao) lines.push(`Coordenação: ${u.coordenacao}`);
+  if(u.supervisor) lines.push(`Supervisor: ${u.supervisor}`);
+  if(u.telefone) lines.push(`Telefone: ${u.telefone}`);
+  if(u.monitoramentoLinks) lines.push(`Monitoramento de links: ${u.monitoramentoLinks}`);
+  if(u.observacao) lines.push(`Observação: ${u.observacao}`);
+  return lines.join("\n");
+}
+
+function escapeHtml(s){
+  if(s===undefined||s===null) return "";
+  return s.toString().replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+function cardHtml(u, idx){
+  const nome = u.loja || u.filial || '(sem nome)';
+  const temExtras = u.coordenacao || u.supervisor || u.telefone || u.monitoramentoLinks || u.ie;
+
+  return `
+  <div class="unit-card">
+    <div class="unit-head">
+      <div class="unit-head-top">
+        <div>
+          <h3 class="unit-name">${escapeHtml(nome)}</h3>
+          <div class="unit-sub">CC ${escapeHtml(u.centroCusto || '—')} • ${escapeHtml(u.empresa)}</div>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge" style="${corGrupo(u.grupo)}">${escapeHtml(u.grupo)}</span>
+        ${u.uf ? `<span class="badge link-type">${escapeHtml(u.uf)}</span>` : ""}
+      </div>
+    </div>
+
+    <div class="contact-strip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <div><div class="k">Endereço</div><div class="v">${escapeHtml(u.endereco)}</div></div>
+    </div>
+
+    <div class="unit-body">
+      <div class="detail-row"><span class="k">CEP / Cidade</span><span class="v">${escapeHtml(u.cep)} — ${escapeHtml(u.cidade)}${u.uf ? '/' + escapeHtml(u.uf) : ''}</span></div>
+      <div class="detail-row"><span class="k">CNPJ</span><span class="v mono">${escapeHtml(u.cnpj) || '—'}</span></div>
+      ${u.idReferencia ? `<div class="detail-row"><span class="k">ID / referência</span><span class="v mono">${escapeHtml(u.idReferencia)}</span></div>` : ""}
+    </div>
+
+    ${temExtras ? `
+    <button class="more-toggle" data-idx="${idx}">+ Mais dados (contatos e observações)</button>
+    <div class="more-content" id="more-${idx}">
+      ${u.ie ? `<div class="detail-row"><span class="k">Inscrição Estadual</span><span class="v mono">${escapeHtml(u.ie)}</span></div>` : ""}
+      ${u.coordenacao ? `<div class="detail-row"><span class="k">Coordenação</span><span class="v">${escapeHtml(u.coordenacao)}</span></div>` : ""}
+      ${u.supervisor ? `<div class="detail-row"><span class="k">Supervisor</span><span class="v">${escapeHtml(u.supervisor)}</span></div>` : ""}
+      ${u.telefone ? `<div class="detail-row"><span class="k">Telefone</span><span class="v">${escapeHtml(u.telefone)}</span></div>` : ""}
+      ${u.monitoramentoLinks ? `<div class="detail-row"><span class="k">Monitoramento de links</span><span class="v">${escapeHtml(u.monitoramentoLinks)}</span></div>` : ""}
+      ${u.observacao ? `<div class="detail-row"><span class="k">Observação</span><span class="v">${escapeHtml(u.observacao)}</span></div>` : ""}
+    </div>` : ""}
+
+    <div class="unit-footer">
+      <button class="btn btn-gold" data-copy="${idx}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar dados da unidade
+      </button>
+    </div>
+  </div>`;
+}
+
+function renderGrid(){
+  const q = normalize(document.getElementById("searchInput").value.trim());
+  const filtered = UNITS.filter(u=>{
+    if(activeGrupo !== "todas" && u.grupo !== activeGrupo) return false;
+    if(q){
+      const hay = normalize(`${u.loja} ${u.filial} ${u.cidade} ${u.endereco} ${u.empresa} ${u.centroCusto} ${u.cnpj} ${u.uf}`);
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("results-count").textContent = `${filtered.length} de ${UNITS.length} unidades`;
+
+  const grid = document.getElementById("grid");
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div>Nenhuma unidade encontrada com esses filtros.</div>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((u, i)=>cardHtml(u, UNITS.indexOf(u))).join("");
+
+  grid.querySelectorAll(".more-toggle").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const idx = btn.dataset.idx;
+      const el = document.getElementById("more-"+idx);
+      el.classList.toggle("show");
+      btn.textContent = el.classList.contains("show") ? "− Ocultar contatos e observações" : "+ Mais dados (contatos e observações)";
+    });
+  });
+
+  grid.querySelectorAll("[data-copy]").forEach(btn=>{
+    btn.addEventListener("click", async ()=>{
+      const idx = parseInt(btn.dataset.copy);
+      const text = buildCopyText(UNITS[idx]);
+      try{
+        await navigator.clipboard.writeText(text);
+      }catch(e){
+        const ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+      }
+      const original = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copiado!`;
+      setTimeout(()=>{ btn.classList.remove("copied"); btn.innerHTML = original; }, 1800);
+    });
+  });
+}
+
+async function init(){
+  const autenticado = await protegerPagina();
+  if (!autenticado) return;
+  const ok = await carregarUnidades();
+  if (!ok) return;
+  renderStats();
+  renderChips();
+  renderGrid();
+  document.getElementById("searchInput").addEventListener("input", renderGrid);
+}
+init();
+</script>
+</body>
+</html>
