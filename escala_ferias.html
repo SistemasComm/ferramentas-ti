@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escala de Férias · Comm</title>
+<style>
+  :root{
+    --bg: #FAFAF8;
+    --panel: #ffffff;
+    --ink: #111111;
+    --ink-soft: #6b6b6b;
+    --line: #e5e5e2;
+    --accent: #F8B408;
+    --accent-ink: #111111;
+    --accent-soft: #FFF4D9;
+    --warn-bg: #fdeceb;
+    --warn-ink: #b23a24;
+    --mgmt-bg: #111111;
+    --mgmt-ink-on-dark: #F8B408;
+    --font-display: 'Sora', 'Inter', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    padding: 0 0 80px;
+  }
+
+  .topbar{
+    background: var(--ink);
+    padding: 18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+  }
+  .topbar-left{
+    display:flex;
+    align-items:center;
+    gap: 18px;
+  }
+  .topbar .logo{
+    height: 24px;
+    display:block;
+  }
+  .topbar-divider{
+    width: 1px;
+    height: 22px;
+    background: #3a3a3a;
+  }
+  .topbar-crumb{
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .topbar-crumb .sep{
+    color: var(--accent);
+    margin: 0 6px;
+  }
+  .topbar-crumb .current{
+    color: #d8d8d8;
+    font-weight: 400;
+  }
+  .exit-btn{
+    background: transparent;
+    border: 1.5px solid #444;
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 7px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    text-decoration: none;
+    display:inline-block;
+  }
+  .exit-btn:hover{
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .wrap{
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 0;
+  }
+
+  header{
+    display:flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 3px solid var(--ink);
+    position: relative;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    bottom:-3px;
+    left:0;
+    width: 88px;
+    height: 3px;
+    background: var(--accent);
+  }
+
+  .title-block .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .title-block .eyebrow::before{
+    content:"";
+    width:8px;height:8px;
+    border-radius:50%;
+    background: var(--accent);
+    display:inline-block;
+  }
+
+  h1{
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 36px;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle{
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-top: 8px;
+    max-width: 480px;
+  }
+
+  .stats{
+    display:flex;
+    gap: 20px;
+  }
+
+  .stat{
+    text-align: right;
+    background: var(--panel);
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    padding: 10px 18px;
+  }
+
+  .stat .num{
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat .lbl{
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    margin-top: 5px;
+  }
+
+  .toolbar{
+    display:flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    align-items: center;
+  }
+
+  button{
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 13px;
+    border: 1.5px solid var(--ink);
+    background: var(--panel);
+    color: var(--ink);
+    padding: 9px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  button:hover{
+    background: var(--ink);
+    color: var(--accent);
+  }
+
+  button.primary{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  button.primary:hover{
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--accent);
+  }
+
+  button.ghost{
+    border-color: var(--line);
+    color: var(--ink-soft);
+    background: transparent;
+  }
+  button.ghost:hover{
+    background: var(--ink-soft);
+    border-color: var(--ink-soft);
+    color: #fff;
+  }
+
+  .month-legend{
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  .legend-dot{
+    width:9px;height:9px;border-radius:50%;
+    background: var(--warn-bg);
+    border: 1.5px solid var(--warn-ink);
+    display:inline-block;
+  }
+
+  .table-panel{
+    background: var(--panel);
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th{
+    text-align:left;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    background: var(--accent);
+    padding: 13px 10px;
+    border-bottom: 2px solid var(--ink);
+    white-space: nowrap;
+  }
+
+  tbody td{
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover{
+    background: #fdfaf0;
+  }
+
+  tbody tr.mgmt{
+    background: var(--mgmt-bg);
+  }
+  tbody tr.mgmt:hover{
+    background: #1c1c1c;
+  }
+  tbody tr.mgmt td, tbody tr.mgmt input, tbody tr.mgmt select{
+    color: #fff;
+  }
+  tbody tr.mgmt .return-cell input{
+    color: var(--accent);
+  }
+  tbody tr.mgmt input:hover, tbody tr.mgmt select:hover{
+    border-color: #444;
+  }
+  tbody tr.mgmt input:focus, tbody tr.mgmt select:focus{
+    background: #1c1c1c;
+    border-color: var(--accent);
+  }
+  tbody tr.mgmt option{
+    color: #111;
+  }
+
+  tbody tr.overlap td{
+    background: var(--warn-bg) !important;
+  }
+  tbody tr.overlap.mgmt td{
+    background: #3a1f18 !important;
+  }
+
+  input, select, textarea{
+    width: 100%;
+    border: 1.5px solid transparent;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--ink);
+    padding: 7px 8px;
+    border-radius: 5px;
+  }
+
+  input:hover, select:hover, textarea:hover{
+    border-color: var(--line);
+  }
+
+  input:focus, select:focus, textarea:focus{
+    outline: none;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  td.name-cell{
+    min-width: 220px;
+    font-weight: 700;
+  }
+
+  td.name-cell .badge{
+    display:inline-block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--accent);
+    color: var(--ink);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    font-weight: 700;
+  }
+
+  td.days-cell{ width: 90px; }
+  td.date-cell{ width: 150px; }
+  td.month-cell{ width: 130px; }
+  td.return-cell{
+    width: 150px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+  td.return-cell input{
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+  }
+
+  td.obs-cell{ min-width: 200px; }
+
+  td.action-cell{
+    width: 40px;
+    text-align: center;
+  }
+
+  .del-btn{
+    border: none;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 4px;
+    line-height: 1;
+  }
+  .del-btn:hover{
+    background: var(--warn-bg);
+    color: var(--warn-ink);
+  }
+  tr.mgmt .del-btn{
+    color: #999;
+  }
+  tr.mgmt .del-btn:hover{
+    background: #3a1f18;
+    color: #ff8a75;
+  }
+
+  .month-summary{
+    margin-top: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .month-card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+
+  .month-card .m-name{
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+
+  .month-card .m-count{
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .month-card.high{
+    border-color: var(--warn-ink);
+    background: var(--warn-bg);
+  }
+  .month-card.high .m-count{
+    color: var(--warn-ink);
+  }
+
+  footer{
+    max-width: 1280px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align:center;
+  }
+
+  @media print{
+    .toolbar, footer, .month-summary, .topbar{ display:none; }
+    body{ padding: 0; background: #fff; }
+    .table-panel{ border-radius: 0; }
+  }
+
+  @media (max-width: 900px){
+    header{ flex-direction: column; align-items: flex-start; }
+    .stats{ align-self: flex-start; }
+    .table-panel{ overflow-x: auto; }
+    table{ min-width: 900px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="authOverlay" style="position:fixed; inset:0; background:#FAFAF8; z-index:9999; display:flex; align-items:center; justify-content:center; font-family:'Inter',-apple-system,sans-serif; color:#6b6b6b; font-size:14px;">Verificando acesso...</div>
+
+
+<div class="topbar">
+  <div class="topbar-left">
+    <img class="logo" src="data:image/png;base64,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" alt="Comm">
+    <div class="topbar-divider"></div>
+    <div class="topbar-crumb"><a href="index.html" style="color:#fff; text-decoration:none;">Ferramentas TI</a> <span class="sep">&middot;</span><span class="current">Escala de Férias</span></div>
+  </div>
+  <a class="exit-btn" href="index.html" id="btnSairTopo">Sair</a>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="title-block">
+      <div class="eyebrow">Planejamento de equipe &amp; gestão</div>
+      <h1>Escala de Férias</h1>
+      <div class="subtitle">Organize as datas evitando sobreposição de muitos colaboradores no mesmo período.</div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="statTotal">0</div>
+        <div class="lbl">Pessoas</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statScheduled">0</div>
+        <div class="lbl">Já agendadas</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statMaxMonth">0</div>
+        <div class="lbl">Pico no mês</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button class="primary" id="addRowBtn">+ Adicionar colaborador</button>
+    <button class="ghost" id="exportBtn">Exportar (.json)</button>
+    <button class="ghost" id="importBtn">Importar (.json)</button>
+    <button class="ghost" id="csvBtn">Exportar CSV</button>
+    <button class="ghost" id="printBtn">Imprimir / PDF</button>
+    <input type="file" id="fileInput" accept="application/json" style="display:none;">
+    <div class="month-legend"><span class="legend-dot"></span> destacado = 3 ou mais no mesmo mês</div>
+  </div>
+
+  <div class="table-panel">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:28px;"></th>
+          <th>Colaborador</th>
+          <th>Mês</th>
+          <th>Dias</th>
+          <th>Início</th>
+          <th>Retorno</th>
+          <th>Observações</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="month-summary" id="monthSummary"></div>
+
+</div>
+
+<footer>
+  Os dados ficam apenas nesta sessão do navegador — use "Exportar (.json)" para salvar seu preenchimento e "Importar" para continuar depois.
+</footer>
+
+<script>
+const SUPABASE_URL = 'https://hygqwiwnvbcgvjnltozk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Qa0yFsvp3ByFfrwpAJ7T1w_Uf_8jQzu';
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function protegerPagina() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  if (!session) {
+    window.location.href = 'index.html';
+    return false;
+  }
+  document.getElementById('authOverlay').style.display = 'none';
+  return true;
+}
+
+document.getElementById('btnSairTopo').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await supabaseClient.auth.signOut();
+  window.location.href = 'index.html';
+});
+
+const MONTHS = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+
+function newRow(name, opts = {}){
+  return {
+    id: opts.id || null,
+    name: name || "",
+    isMgmt: !!opts.isMgmt,
+    month: opts.month || "",
+    days: opts.days || "",
+    start: opts.start || "",
+    end: opts.end || "",
+    obs: opts.obs || ""
+  };
+}
+
+let rows = [];
+
+async function carregarDados() {
+  const { data: colaboradores, error: erroColab } = await supabaseClient
+    .from('escala_colaboradores').select('nome, gestao').order('gestao', { ascending: true }).order('nome', { ascending: true });
+  if (erroColab) { console.error(erroColab); return; }
+
+  let { data: ferias, error: erroFerias } = await supabaseClient
+    .from('escala_ferias').select('*').order('id', { ascending: true });
+  if (erroFerias) { console.error(erroFerias); return; }
+
+  if (!ferias || ferias.length === 0) {
+    const linhasIniciais = colaboradores.map(c => ({
+      colaborador_nome: c.nome, gestao: c.gestao, mes: null, dias: null, data_inicio: null, observacoes: null
+    }));
+    const { data: inseridas, error: erroInsert } = await supabaseClient
+      .from('escala_ferias').insert(linhasIniciais).select();
+    if (erroInsert) { console.error(erroInsert); return; }
+    ferias = inseridas;
+  }
+
+  rows = ferias.map(f => newRow(f.colaborador_nome, {
+    id: f.id, isMgmt: f.gestao, month: f.mes || "", days: f.dias || "",
+    start: f.data_inicio || "", obs: f.observacoes || ""
+  }));
+  rows.forEach(r => { r.end = calcEndDate(r.start, r.days); });
+}
+
+async function salvarLinha(r) {
+  try {
+    await supabaseClient.from('escala_ferias').update({
+      colaborador_nome: r.name, gestao: r.isMgmt, mes: r.month || null,
+      dias: r.days ? parseInt(r.days, 10) : null, data_inicio: r.start || null, observacoes: r.obs || null
+    }).eq('id', r.id);
+  } catch (e) { console.error('Erro ao salvar:', e); }
+}
+
+const tableBody = document.getElementById('tableBody');
+const monthSummary = document.getElementById('monthSummary');
+const statTotal = document.getElementById('statTotal');
+const statScheduled = document.getElementById('statScheduled');
+const statMaxMonth = document.getElementById('statMaxMonth');
+
+function calcEndDate(startStr, days){
+  if(!startStr || !days) return "";
+  const d = parseInt(days, 10);
+  if(isNaN(d) || d <= 0) return "";
+  const start = new Date(startStr + "T00:00:00");
+  if(isNaN(start.getTime())) return "";
+  const end = new Date(start);
+  end.setDate(end.getDate() + d);
+  return end.toISOString().slice(0,10);
+}
+
+function formatBR(iso){
+  if(!iso) return "";
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function monthFromDate(iso){
+  if(!iso) return "";
+  const m = parseInt(iso.split("-")[1], 10) - 1;
+  return MONTHS[m] || "";
+}
+
+function render(){
+  tableBody.innerHTML = "";
+
+  const monthCounts = {};
+  MONTHS.forEach(m => monthCounts[m] = 0);
+  rows.forEach(r => {
+    const m = r.month || monthFromDate(r.start);
+    if(m && monthCounts.hasOwnProperty(m)) monthCounts[m]++;
+  });
+
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const effectiveMonth = r.month || monthFromDate(r.start);
+    if(r.isMgmt) tr.classList.add('mgmt');
+    if(effectiveMonth && monthCounts[effectiveMonth] >= 3) tr.classList.add('overlap');
+
+    tr.innerHTML = `
+      <td class="action-cell"></td>
+      <td class="name-cell">
+        <input type="text" value="${escapeHtml(r.name)}" data-field="name" placeholder="Nome do colaborador">
+        ${r.isMgmt ? '<span class="badge">Gestão</span>' : ''}
+      </td>
+      <td class="month-cell">
+        <select data-field="month">
+          <option value="">—</option>
+          ${MONTHS.map(m => `<option value="${m}" ${r.month===m?'selected':''}>${m}</option>`).join('')}
+        </select>
+      </td>
+      <td class="days-cell">
+        <input type="number" min="1" value="${r.days}" data-field="days" placeholder="0">
+      </td>
+      <td class="date-cell">
+        <input type="date" value="${r.start}" data-field="start">
+      </td>
+      <td class="return-cell">
+        <input type="text" value="${formatBR(r.end)}" data-field="end" readonly tabindex="-1">
+      </td>
+      <td class="obs-cell">
+        <input type="text" value="${escapeHtml(r.obs)}" data-field="obs" placeholder="Ex: cobertura por fulano">
+      </td>
+      <td class="action-cell">
+        <button class="del-btn" title="Remover" data-action="delete">✕</button>
+      </td>
+    `;
+
+    tr.querySelectorAll('[data-field]').forEach(el => {
+      el.addEventListener('change', (e) => {
+        const field = e.target.getAttribute('data-field');
+        if(field === 'end') return;
+        r[field] = e.target.value;
+        if(field === 'start' && !r.month){
+          const inferred = monthFromDate(r.start);
+          if(inferred) r.month = inferred;
+        }
+        if(field === 'start' || field === 'days'){
+          r.end = calcEndDate(r.start, r.days);
+        }
+        if (r.id) salvarLinha(r);
+        render();
+      });
+    });
+
+    tr.querySelector('[data-action="delete"]').addEventListener('click', async () => {
+      rows = rows.filter(x => x.id !== r.id);
+      render();
+      if (r.id) {
+        try { await supabaseClient.from('escala_ferias').delete().eq('id', r.id); }
+        catch (e) { console.error('Erro ao remover:', e); }
+      }
+    });
+
+    tableBody.appendChild(tr);
+  });
+
+  statTotal.textContent = rows.length;
+  statScheduled.textContent = rows.filter(r => r.start && r.days).length;
+  const maxCount = Math.max(0, ...Object.values(monthCounts));
+  statMaxMonth.textContent = maxCount;
+
+  monthSummary.innerHTML = MONTHS.map(m => {
+    const c = monthCounts[m];
+    return `<div class="month-card ${c >= 3 ? 'high' : ''}">
+      <div class="m-name">${m}</div>
+      <div class="m-count">${c}</div>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || "";
+  return div.innerHTML;
+}
+
+document.getElementById('addRowBtn').addEventListener('click', async () => {
+  try {
+    const { data, error } = await supabaseClient.from('escala_ferias')
+      .insert({ colaborador_nome: '', gestao: false }).select();
+    if (error) throw error;
+    rows.push(newRow('', { id: data[0].id }));
+    render();
+  } catch (e) {
+    alert('Nao foi possivel adicionar agora. Tente novamente.');
+  }
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = rows.map(({id, ...rest}) => rest);
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'escala-ferias.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  document.getElementById('fileInput').click();
+});
+
+document.getElementById('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (evt) => {
+    try{
+      const data = JSON.parse(evt.target.result);
+      if(Array.isArray(data)){
+        if (!confirm('Isso vai substituir todos os dados salvos (para todo mundo que usa esta ferramenta) pelo conteudo do arquivo. Continuar?')) return;
+        const idsAntigos = rows.map(r => r.id).filter(Boolean);
+        if (idsAntigos.length) {
+          await supabaseClient.from('escala_ferias').delete().in('id', idsAntigos);
+        }
+        const linhasNovas = data.map(d => ({
+          colaborador_nome: d.name || '', gestao: !!d.isMgmt, mes: d.month || null,
+          dias: d.days ? parseInt(d.days, 10) : null, data_inicio: d.start || null, observacoes: d.obs || null
+        }));
+        const { data: inseridas, error } = await supabaseClient.from('escala_ferias').insert(linhasNovas).select();
+        if (error) throw error;
+        rows = inseridas.map(f => newRow(f.colaborador_nome, {
+          id: f.id, isMgmt: f.gestao, month: f.mes || "", days: f.dias || "", start: f.data_inicio || "", obs: f.observacoes || ""
+        }));
+        rows.forEach(r => { r.end = calcEndDate(r.start, r.days); });
+        render();
+      }
+    }catch(err){
+      alert('Nao foi possivel importar o arquivo. Verifique se e um .json exportado por esta ferramenta.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.getElementById('csvBtn').addEventListener('click', () => {
+  const header = ['Colaborador','Mês','Dias','Início','Retorno','Observações'];
+  const lines = [header.join(';')];
+  rows.forEach(r => {
+    lines.push([
+      r.name, r.month || monthFromDate(r.start), r.days, formatBR(r.start), formatBR(r.end), r.obs
+    ].map(v => `"${(v||'').toString().replace(/"/g,'""')}"`).join(';'));
+  });
+  const blob = new Blob(["\ufeff" + lines.join('\n')], {type: 'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'escala-ferias.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+(async () => {
+  const autenticado = await protegerPagina();
+  if (!autenticado) return;
+  await carregarDados();
+  render();
+})();
+</script>
+</body>
+</html>
