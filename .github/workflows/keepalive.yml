@@ -22,20 +22,26 @@ jobs:
     steps:
       - name: Ping REST endpoint
         run: |
-          set -euo pipefail
-          url="${SUPABASE_URL}/rest/v1/unidades_operadoras?select=id&limit=1"
+          set -uo pipefail
+          # Tabela public.keepalive: legivel pelo anon (RLS + policy), so tem 1 linha sem dado sensivel.
+          # Precisa voltar 2xx com dado: 401/404 NAO contam como atividade pro Supabase.
+          url="${SUPABASE_URL}/rest/v1/keepalive?select=id&limit=1"
           echo "GET $url"
           code=$(curl -s -o /tmp/body.txt -w '%{http_code}' \
             --retry 3 --retry-delay 10 --retry-all-errors --max-time 30 \
             -H "apikey: ${SUPABASE_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_KEY}" \
-            "$url")
+            "$url") || code="000"
           echo "HTTP $code"
-          head -c 500 /tmp/body.txt || true
+          head -c 500 /tmp/body.txt 2>/dev/null || true
           echo
           case "$code" in
-            2*|401|403|404) echo "Projeto ativo."; exit 0 ;;
-            000)            echo "::error::Sem resposta (DNS/rede) - projeto pode estar pausado."; exit 1 ;;
-            5*)             echo "::error::HTTP $code - projeto pausado ou indisponivel."; exit 1 ;;
-            *)              echo "::error::HTTP $code inesperado."; exit 1 ;;
+            2*)
+              if grep -q '"id"' /tmp/body.txt; then echo "Projeto ativo (consulta chegou no banco)."; exit 0; fi
+              echo "::error::HTTP $code mas sem linha na tabela keepalive - conferir a tabela."; exit 1 ;;
+            000) echo "::error::Sem resposta (DNS/rede) - projeto provavelmente PAUSADO. Retomar no dashboard."; exit 1 ;;
+            401|403) echo "::error::HTTP $code - anon perdeu acesso a public.keepalive (policy/grant)."; exit 1 ;;
+            404) echo "::error::HTTP 404 - tabela public.keepalive nao existe."; exit 1 ;;
+            5*)  echo "::error::HTTP $code - projeto pausado ou indisponivel."; exit 1 ;;
+            *)   echo "::error::HTTP $code inesperado."; exit 1 ;;
           esac
